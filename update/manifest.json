@@ -1,0 +1,40 @@
+{
+ "version": "1.35.0",
+ "date": "2026-12-09",
+ "files": {
+  "esp32": {
+   "file": "firmware-esp32-1.35.0.bin",
+   "size": 1680400,
+   "sha256": "cfb9d80ad1e4ff2d8c2e31531acd26da8db03295bb00f2ca1300910a8e043048",
+   "sig": "30450220316fc4a2a7433b63a1b7fb7ba8e9a7d2cc222a8eabbd0f569b47db7c3016adb9022100c59c838e74009d90d0a3b4bc8cd82171d0347b8674303c87853f634d2f4bb8de"
+  },
+  "esp32s3": {
+   "file": "firmware-esp32s3-1.35.0.bin",
+   "size": 1631280,
+   "sha256": "c90fb0be0b13b3150f751016a1137f4d146f543e2aecc76aa162c2f2045fa2a5",
+   "sig": "3045022100814af24a3968853cf9433188a26685ef154aff1fb994782ac3d94fd32dbe046902204f7937bac59c9647705da05f11adc44bb8d94c87194efe2d5e2dc5cf5a9041e1"
+  }
+ },
+ "changes": [
+  {
+   "v": "1.35.0",
+   "d": "2026-12-09",
+   "n": [
+    "Online-Update über GitHub: die Weboberfläche zeigt neue Versionen mit allen Änderungen an, Installation mit einem Klick",
+    "Hinweis auf neue Firmware in der Übersicht und im Systemcheck (abschaltbar unter Einstellungen → Netzwerk)",
+    "Der Energiemanager spielt online geladene Firmware nur mit gültiger Signatur des Entwicklers ein"
+   ]
+  },
+  {
+   "v": "1.34.0",
+   "d": "2026-12-08",
+   "n": [
+    "OCPP-Abrechnung bei allen Wallboxen: Ladevorgang wird nie unterbrochen, mind. 1,4 kW",
+    "Links zu den Smart-Meter-Portalen bei der Netzbetreiberauswahl",
+    "Standard-Netzwerkname „lesekopf“ (http://lesekopf.local)",
+    "Szenario-Simulation, Erstinbetriebnahme mit WLAN-Seite und Assistent am PC",
+    "Textkorrekturen für Handy und PC"
+   ]
+  }
+ ]
+}
