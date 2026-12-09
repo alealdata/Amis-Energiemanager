@@ -1,21 +1,32 @@
 {
- "version": "1.35.0",
+ "version": "1.36.0",
  "date": "2026-12-09",
  "files": {
   "esp32": {
-   "file": "firmware-esp32-1.35.0.bin",
-   "size": 1680400,
-   "sha256": "cfb9d80ad1e4ff2d8c2e31531acd26da8db03295bb00f2ca1300910a8e043048",
-   "sig": "30450220316fc4a2a7433b63a1b7fb7ba8e9a7d2cc222a8eabbd0f569b47db7c3016adb9022100c59c838e74009d90d0a3b4bc8cd82171d0347b8674303c87853f634d2f4bb8de"
+   "file": "firmware-esp32-1.36.0.bin",
+   "size": 1683984,
+   "sha256": "06308ef1f43c9079aa8ba006cfe11aa7a6250332523e422a6c73d295445106df",
+   "sig": "3046022100d3ba556a9c9fc9eab8f7971387e65ecf1c15648136985521b0a1d1f52ff803b502210091acf99ec2308a01c059ba40598f93e89b8f9b18d46bc1bf5280ef9cdb679c26"
   },
   "esp32s3": {
-   "file": "firmware-esp32s3-1.35.0.bin",
-   "size": 1631280,
-   "sha256": "c90fb0be0b13b3150f751016a1137f4d146f543e2aecc76aa162c2f2045fa2a5",
-   "sig": "3045022100814af24a3968853cf9433188a26685ef154aff1fb994782ac3d94fd32dbe046902204f7937bac59c9647705da05f11adc44bb8d94c87194efe2d5e2dc5cf5a9041e1"
+   "file": "firmware-esp32s3-1.36.0.bin",
+   "size": 1634832,
+   "sha256": "469113713eebafeed2939f06d133b619b7f825c0b722064e975a81cb3708a234",
+   "sig": "3044022076cab2d0bf5c8bc7e9934f106de418afaae212ba80d1202d2d306b52478a54b4022048bb62a6053c3245ae2e31b9e9432faca9e705dff85bfc04afe082eee221d321"
   }
  },
  "changes": [
+  {
+   "v": "1.36.0",
+   "d": "2026-12-09",
+   "n": [
+    "Neuer Bereich Einstellungen → Netzbetreiber mit der Netzbetreiber-Schnittstelle (jetzt auch ohne Expertenmodus)",
+    "Fixe Sperrzeiten: bis zu 8 Zeitfenster, in denen ein Gerät gesperrt ist (täglich, Mo–Fr, Sa + So oder ein Wochentag, auch über Mitternacht)",
+    "Wallbox wird bei Netzbetreiber-Vorgabe „Aus“ und in Sperrzeiten gestoppt statt nur freigegeben",
+    "Stabilität: weniger Speicherspitzen beim Start (mDNS startet erst nach 90 s und ist abschaltbar), Abfragen pausieren bei knappem Speicher",
+    "Mehr freier Arbeitsspeicher durch angepasste Task-Größen"
+   ]
+  },
   {
    "v": "1.35.0",
    "d": "2026-12-09",
