@@ -708,8 +708,8 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
  <div class="card"><h3 style="margin-top:0">Absturzprotokoll</h3><div class="mut" style="margin-bottom:8px">Die letzten 5 Abstürze mit Ursache, Programmadresse und Rücksprungkette (zum Auswerten an den Entwickler weitergeben).</div>
   <button class="sec sm" onclick="loadCrash()">Laden</button> <button class="sec sm" onclick="if(confirm('Absturzprotokoll löschen?'))loadCrash(1)">Löschen</button><div id="crashOut" class="mut" style="margin-top:8px"></div></div>
  <div class="card"><h3 style="margin-top:0">Systemprotokoll</h3><div class="mut" style="margin-bottom:8px">Neustarts (mit Grund), Abstürze, Speicherspitzen und Zugriffe auf die Netzbetreiber-Schnittstelle (letzte 48, neueste oben).</div>
-  <button class="sec sm" onclick="loadSysLog()">Laden</button> <button class="sm" onclick="sysReport()">Fehlerbericht erstellen</button> <span id="repMsg" class="mut"></span>
-  <div class="mut" style="margin-top:6px">Der Fehlerbericht ist eine Textdatei mit Firmware, Board und Chip, Speicher, Abstürzen, Systemprotokoll, Startspur und Konfiguration (ohne Passwörter und Schlüssel) – zum Anhängen an eine Mail an den Entwickler.</div>
+  <button class="sec sm" onclick="loadSysLog()">Laden</button> <button class="sm" onclick="sysReport('mail')">Fehlerbericht per Mail</button> <button class="sec sm" onclick="sysReport('file')">Als Datei speichern</button> <span id="repMsg" class="mut"></span>
+  <div class="mut" style="margin-top:6px">Der Fehlerbericht ist eine Textdatei mit Firmware, Board und Chip, Speicher, Abstürzen, Systemprotokoll, Startspur und Konfiguration (ohne Passwörter und Schlüssel) – für den Entwickler. „Per Mail“ hängt die .txt-Datei über den Teilen-Dialog direkt an (Handy, nur über https). Sonst wird sie gespeichert und die Mail geöffnet – die Datei dann aus dem Download-Ordner hineinziehen. Browser können an Mail-Links keine Dateien anhängen.</div>
   <div class="tw" style="margin-top:8px"><table id="sysTbl"></table></div></div>
  <div class="card"><h3 style="margin-top:0">Letztes Telegramm</h3><button class="sec sm" onclick="raw()">Laden</button><div id="rawOut"></div></div>
  <div class="card" id="gxCard"><h3 style="margin-top:0">Online-Update</h3><div class="mut" style="margin-bottom:10px">Sucht neue Versionen auf GitHub (über diesen Browser, er braucht Internet). Vor der Installation werden die Änderungen angezeigt; der Energiemanager spielt nur eine vom Entwickler signierte Firmware ein. Einstellungen und Zählerdaten bleiben erhalten.</div>
@@ -1893,7 +1893,7 @@ const evTime=e=>{const d=e[0]?new Date(e[0]*1000):null;return d?d.toLocaleDateSt
 function sysEvents(r){return [...(r.sys||[]),...(r.events||[]).filter(e=>EVSYS.includes(e[1]))].sort((a,b)=>b[0]-a[0])}
 async function loadSysLog(){let r;try{r=await api('/api/events')}catch(e){$('#sysTbl').innerHTML=`<tr><td class="mut">Fehler: ${esc(e.message)}</td></tr>`;return}const L=sysEvents(r);
  $('#sysTbl').innerHTML='<tr><th>Zeit</th><th>Ereignis</th><th>Wert</th></tr>'+(L.length?L.map(e=>`<tr><td>${evTime(e)}</td><td>${EVT[e[1]]||e[1]}</td><td>${esc(evVal(e))}</td></tr>`).join(''):'<tr><td colspan="3" class="mut">Noch keine Einträge</td></tr>')}
-async function sysReport(){const m=$('#repMsg');m.textContent='wird erstellt …';const get=async u=>{try{return await api(u)}catch(e){return {fehler:e.message}}};
+async function sysReport(mode){const m=$('#repMsg');m.textContent='wird erstellt …';const get=async u=>{try{return await api(u)}catch(e){return {fehler:e.message}}};
  const st=await get('/api/status'),cr=await get('/api/crash'),ev=await get('/api/events'),tr=await get('/api/trace'),cf=await get('/api/config');
  const now=new Date(),ch=st.chip||{},L=[],kb=v=>v==null?'–':nf.format(Math.round(v/1024))+' KB',ln=(a,b)=>L.push((a+':').padEnd(26)+(b??'–'));
  L.push('AMIS Energiemanager – Fehlerbericht','Erstellt: '+now.toLocaleString('de-AT'),'');
@@ -1907,11 +1907,20 @@ async function sysReport(){const m=$('#repMsg');m.textContent='wird erstellt …
  L.push('','== Systemprotokoll ==');sysEvents(ev).forEach(e=>L.push(evTime(e)+'  '+(EVT[e[1]]||e[1])+(evVal(e)?'  '+evVal(e):'')));
  L.push('','== Energie-Ereignisse (letzte 20) ==');(ev.events||[]).filter(e=>!EVSYS.includes(e[1])).slice(0,20).forEach(e=>L.push(evTime(e)+'  '+(EVT[e[1]]||e[1])+(e[2]>=0?'  '+(C?.dev?.[e[2]]?.name||'Gerät '+(e[2]+1)):'')+(evVal(e)?'  '+evVal(e):'')));
  L.push('','== Rohdaten (JSON) ==','-- /api/status','',JSON.stringify(st),'','-- /api/crash',JSON.stringify(cr),'','-- /api/trace',JSON.stringify(tr),'','-- /api/config (ohne Passwörter)',JSON.stringify(cf));
- const txt=L.join('\n'),fn=`amis-em-bericht-${(st.host||'geraet').replace(/[^a-z0-9-]/gi,'')}-${now.toISOString().slice(0,16).replace(/[-:T]/g,'')}.txt`,file=new File([txt],fn,{type:'text/plain'});
- // Handy (nur https, z. B. Demo): Teilen-Dialog mit Datei; sonst Datei speichern + Mail mit Zusammenfassung oeffnen
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'AMIS Energiemanager – Fehlerbericht'});m.textContent='geteilt';return}catch(e){}}
+ const txt=L.join('\n'),fn=`amis-em-bericht-${(st.host||'geraet').replace(/[^a-z0-9-]/gi,'')}-${new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,16).replace(/[-:T]/g,'')}.txt`,file=new File([txt],fn,{type:'text/plain'});
+ // Anhang automatisch nur ueber den Teilen-Dialog (Handy/Browser mit https); Mail-Links koennen keine Dateien anhaengen
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'AMIS Energiemanager – Fehlerbericht',text:mode=='mail'?L.slice(0,3).join('\n'):undefined});m.textContent='geteilt';return}catch(e){if(e.name=='AbortError'){m.textContent='abgebrochen';return}}}
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
- const sum=L.slice(0,16).join('\n');m.innerHTML=`Datei <b>${esc(fn)}</b> gespeichert · <a href="mailto:?subject=${encodeURIComponent('AMIS Energiemanager Fehlerbericht '+(st.fw||''))}&body=${encodeURIComponent(sum+'\n\nBitte die gespeicherte Datei '+fn+' anhängen.')}">Mail öffnen</a> (Datei dort anhängen)`}
+ window.REP={txt};const cp=`<details style="margin-top:6px"><summary>Alternativ: ganzen Text kopieren</summary><button class="sec sm" onclick="repCopyBtn(this)">Text kopieren</button> <span class="mut">dann in der Mail Strg+V</span><textarea id="repTxt" readonly style="width:100%;height:120px;margin-top:8px;font:12px monospace">${esc(txt)}</textarea></details>`;
+ if(mode=='file'){m.innerHTML=`Datei <b>${esc(fn)}</b> gespeichert`+cp;return}
+ const subj=encodeURIComponent('AMIS Energiemanager Fehlerbericht '+(st.fw||'')+' '+(st.host||''));
+ location.href='mailto:?subject='+subj+'&body='+encodeURIComponent('Fehlerbericht im Anhang: '+fn+' (gerade in den Download-Ordner gespeichert – bitte in diese Mail ziehen bzw. anhängen).\n\n'+L.slice(3,8).join('\n')+'\n');
+ m.innerHTML=`Datei <b>${esc(fn)}</b> gespeichert und Mail geöffnet – die Datei aus dem Download-Ordner in die Mail ziehen`+cp}
+async function repCopyBtn(b){const r=window.REP;if(!r)return;const ok=await repCopy(r.txt);if(ok)b.outerHTML='<b style="color:var(--ok)">✓ kopiert</b>';else{const a=$('#repTxt');if(a){a.focus();a.select()}alert('Kopieren nicht möglich – der Text ist markiert: bitte Strg+C.')}}
+// Text in die Zwischenablage, auch ohne https (Geraet im LAN): Clipboard-API, sonst Textfeld + execCommand
+async function repCopy(t){try{if(navigator.clipboard&&isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}
+ const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);
+ let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
 async function loadEvents(){let r;try{r=await api('/api/events')}catch(e){return}const EV=(r.events||[]).filter(e=>!EVSYS.includes(e[1]));
  $('#evTbl').innerHTML='<tr><th>Zeit</th><th>Ereignis</th><th>Gerät</th><th>Wert</th></tr>'+(EV.length?EV.map(e=>{const d=e[0]?new Date(e[0]*1000):null;
   return `<tr><td>${d?d.toLocaleDateString('de-AT')+' '+d.toTimeString().slice(0,8):'– (ohne Uhrzeit)'}</td><td>${EVT[e[1]]||e[1]}</td><td>${e[2]>=0?esc(C?.dev[e[2]]?.name||('Gerät '+(e[2]+1))):''}</td><td>${esc(evVal(e))}</td></tr>`}).join(''):'<tr><td colspan="4" class="mut">Noch keine Ereignisse</td></tr>')}
