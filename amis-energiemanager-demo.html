@@ -714,9 +714,11 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
  <div class="card"><h3 style="margin-top:0">Letztes Telegramm</h3><button class="sec sm" onclick="raw()">Laden</button><div id="rawOut"></div></div>
  <div class="card" id="gxCard"><h3 style="margin-top:0">Online-Update</h3><div class="mut" style="margin-bottom:10px">Sucht neue Versionen auf GitHub (über diesen Browser, er braucht Internet). Vor der Installation werden die Änderungen angezeigt; der Energiemanager spielt nur eine vom Entwickler signierte Firmware ein. Einstellungen und Zählerdaten bleiben erhalten. Ältere Versionen bleiben wählbar, falls man zurück möchte.</div>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="sec sm" id="gxChk" onclick="gxCheck()">Nach Update suchen</button><select id="gxSel" class="hide" onchange="gxShow()" style="width:auto;min-width:0"></select><button class="sm hide" id="gxIns" onclick="gxInstall()">Jetzt installieren</button><span id="gxSt" class="mut"></span></div>
+  <label class="tg" style="margin-top:10px"><input type="checkbox" id="gxBk" checked>Vorher Sicherung (Backup) herunterladen</label>
   <div id="gxLog" class="hide" style="margin-top:10px"></div><div class="prog hide" id="gxProg"><div id="gxBar" style="width:0"></div></div></div>
- <div class="card"><h3 style="margin-top:0">Firmware-Update (Datei)</h3><div class="mut" style="margin-bottom:10px">Nur <b>firmware.bin</b> wählen (nicht die Komplett-Datei). Einstellungen und Zählerdaten bleiben erhalten; vorher ein Backup ist trotzdem sinnvoll.</div>
+ <div class="card"><h3 style="margin-top:0">Firmware-Update (Datei)</h3><div class="mut" style="margin-bottom:10px">Nur <b>firmware.bin</b> wählen (nicht die Komplett-Datei). Einstellungen und Zählerdaten bleiben erhalten; die Sicherung vorher ist trotzdem sinnvoll.</div>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="file" id="fw" accept=".bin"> <button class="sm" id="otaBtn" onclick="ota()">Hochladen</button></div>
+  <label class="tg" style="margin-top:10px"><input type="checkbox" id="otaBk" checked>Vorher Sicherung (Backup) herunterladen</label>
   <div class="prog hide" id="otaProg"><div id="otaBar" style="width:0"></div></div><div id="otaMsg" class="mut" style="margin-top:8px"></div></div>
  <div class="card" style="display:flex;gap:10px;flex-wrap:wrap"><button class="sec" onclick="cmOpen()">Inbetriebnahme</button><button class="sec" onclick="wzOpen()">WLAN neu einrichten</button><button class="sec" onclick="if(confirm('Neu starten?'))api('/api/reboot',{method:'POST'})">Neustart</button><button class="sec" style="margin-left:auto;color:var(--bad);border-color:var(--bad)" onclick="factory()">Werkseinstellungen</button></div>
 </section>
@@ -1948,6 +1950,7 @@ async function ota(){const f=$('#fw').files[0],m=$('#otaMsg');m.textContent='';i
  if(h[0]!=0xE9){m.textContent='Diese Datei ist keine ESP32-Firmware. Bitte firmware.bin wählen.';return}
  if(S&&S.otaMax&&f.size>S.otaMax){m.textContent=`Datei zu groß (${nf.format(f.size)} B, Platz ${nf.format(S.otaMax)} B).`;return}
  if(!confirm(`${f.name} (${nf.format(Math.round(f.size/1024))} KB) einspielen?\nDer Energiemanager startet danach neu.`))return;
+ if(!await preBackup('#otaBk',m))return;
  const x=new XMLHttpRequest(),fd=new FormData(),old=S?.fw;fd.append('firmware',f,f.name);$('#otaBtn').disabled=true;$('#otaProg').classList.remove('hide');
  x.upload.onprogress=e=>{const p=Math.round(e.loaded/e.total*100);$('#otaBar').style.width=p+'%';m.textContent=p<100?`Übertrage … ${p} %`:'Übertragen, wird geprüft …'};
  x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch(e){}
@@ -1984,6 +1987,7 @@ async function gxCheck(quiet){if(gxBusy)return;GX={...(GX||{}),err:'',m:quiet?GX
 async function gxLoad(){if(!GX||(!GX.m&&!GX.err))return gxCheck();gxShow()}
 async function gxInstall(){const p=gxPick(),f=p?.files?.[gxBoard()],cur=S?.fw;if(!f)return;const st=$('#gxSt'),bar=$('#gxBar'),dn=vcmp(p.v,cur)<0;
  if(!confirm(`Firmware ${p.v} jetzt installieren${dn?' (ältere Version statt '+cur+')':''}?\nDer Browser lädt die Datei von GitHub, der Energiemanager prüft Prüfsumme und Signatur und startet danach neu. Einstellungen und Zählerdaten bleiben erhalten.`))return;
+ if(!await preBackup('#gxBk',st))return;
  gxBusy=1;gxShow();$('#gxProg').classList.remove('hide');bar.style.width='0';
  try{const r=await fetch(GXB+f.file,{cache:'no-store'});if(!r.ok)throw new Error('Download: HTTP '+r.status);
   const rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;bar.style.width=Math.round(got/f.size*50)+'%';st.textContent=`Lade von GitHub … ${Math.round(got/f.size*100)} %`}
@@ -2002,6 +2006,17 @@ async function loadCrash(clear){const el=$('#crashOut');try{const r=await api('/
 PC ${c.pc}
 Backtrace: ${esc(c.bt)}</div>`).join(''):'Keine Abstürze gespeichert.'}catch(e){el.textContent='Fehler: '+e.message}}
 function backup(){location.href='/api/backup?secrets='+($('#bkSec').checked?1:0)}
+// Sicherung vor einem Update (1.40.1): Backup als Datei laden, Name mit der bisherigen Version; Passwoerter wie Haken in "Sicherung"
+async function preBackup(cb,msg){const c=$(cb);if(!c||!c.checked)return true;const m=typeof msg=='string'?$(msg):msg;
+ const d=new Date(),ts=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16).replace(/[-:T]/g,''),fn=`${S?.host||'amis-em'}-backup-${ts}-vor-update-${S?.fw||''}.json`;
+ m.textContent='Sicherung wird erstellt …';
+ for(let i=0;i<3;i++){try{const r=await fetch('/api/backup?secrets='+($('#bkSec')?.checked?1:0),{cache:'no-store'});
+  if(r.status==503){await new Promise(x=>setTimeout(x,1500));continue}if(!r.ok)throw new Error('HTTP '+r.status);
+  const b=await r.blob();if(b.size<100||!(await b.text()).includes('amis-em-backup'))throw new Error('unvollständige Antwort');
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  m.textContent=`Sicherung ${fn} gespeichert`;await new Promise(x=>setTimeout(x,800));return true}
+ catch(e){m.textContent='Sicherung fehlgeschlagen: '+e.message;return confirm('Die Sicherung ist fehlgeschlagen ('+e.message+').\nTrotzdem ohne Sicherung aktualisieren?')}}
+ m.textContent='Sicherung fehlgeschlagen: Energiemanager beschäftigt';return confirm('Die Sicherung ist fehlgeschlagen (Energiemanager beschäftigt).\nTrotzdem ohne Sicherung aktualisieren?')}
 async function restore(){const f=$('#rsFile').files[0];if(!f){$('#bkMsg').textContent='Bitte zuerst eine Backup-Datei wählen.';return}
  const txt=await f.text();let j;try{j=JSON.parse(txt)}catch(e){$('#bkMsg').textContent='Die Datei ist kein gültiges JSON.';return}
  if(j.type!='amis-em-backup'){$('#bkMsg').textContent='Keine Backup-Datei des AMIS Energiemanagers.';return}
