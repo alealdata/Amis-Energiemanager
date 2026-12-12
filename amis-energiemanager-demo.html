@@ -712,8 +712,8 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
   <div class="mut" style="margin-top:6px">Der Fehlerbericht ist eine Textdatei mit Firmware, Board und Chip, Speicher, Abstürzen, Systemprotokoll, Startspur und Konfiguration (ohne Passwörter und Schlüssel) – für den Entwickler. „Per Mail“ hängt die .txt-Datei über den Teilen-Dialog direkt an (Handy, nur über https). Sonst wird sie gespeichert und die Mail geöffnet – die Datei dann aus dem Download-Ordner hineinziehen. Browser können an Mail-Links keine Dateien anhängen.</div>
   <div class="tw" style="margin-top:8px"><table id="sysTbl"></table></div></div>
  <div class="card"><h3 style="margin-top:0">Letztes Telegramm</h3><button class="sec sm" onclick="raw()">Laden</button><div id="rawOut"></div></div>
- <div class="card" id="gxCard"><h3 style="margin-top:0">Online-Update</h3><div class="mut" style="margin-bottom:10px">Sucht neue Versionen auf GitHub (über diesen Browser, er braucht Internet). Vor der Installation werden die Änderungen angezeigt; der Energiemanager spielt nur eine vom Entwickler signierte Firmware ein. Einstellungen und Zählerdaten bleiben erhalten.</div>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="sec sm" id="gxChk" onclick="gxCheck()">Nach Update suchen</button><button class="sm hide" id="gxIns" onclick="gxInstall()">Jetzt installieren</button><span id="gxSt" class="mut"></span></div>
+ <div class="card" id="gxCard"><h3 style="margin-top:0">Online-Update</h3><div class="mut" style="margin-bottom:10px">Sucht neue Versionen auf GitHub (über diesen Browser, er braucht Internet). Vor der Installation werden die Änderungen angezeigt; der Energiemanager spielt nur eine vom Entwickler signierte Firmware ein. Einstellungen und Zählerdaten bleiben erhalten. Ältere Versionen bleiben wählbar, falls man zurück möchte.</div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="sec sm" id="gxChk" onclick="gxCheck()">Nach Update suchen</button><select id="gxSel" class="hide" onchange="gxShow()" style="width:auto;min-width:0"></select><button class="sm hide" id="gxIns" onclick="gxInstall()">Jetzt installieren</button><span id="gxSt" class="mut"></span></div>
   <div id="gxLog" class="hide" style="margin-top:10px"></div><div class="prog hide" id="gxProg"><div id="gxBar" style="width:0"></div></div></div>
  <div class="card"><h3 style="margin-top:0">Firmware-Update (Datei)</h3><div class="mut" style="margin-bottom:10px">Nur <b>firmware.bin</b> wählen (nicht die Komplett-Datei). Einstellungen und Zählerdaten bleiben erhalten; vorher ein Backup ist trotzdem sinnvoll.</div>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="file" id="fw" accept=".bin"> <button class="sm" id="otaBtn" onclick="ota()">Hochladen</button></div>
@@ -1961,21 +1961,29 @@ const GXB='https://raw.githubusercontent.com/alealdata/Amis-Energiemanager/main/
 let GX=null,gxBusy=0;
 const vcmp=(a,b)=>{const x=String(a).replace(/^v/,'').split('.').map(Number),y=String(b).replace(/^v/,'').split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!=(y[i]||0))return (x[i]||0)<(y[i]||0)?-1:1}return 0};
 const gxBoard=()=>/S3/.test(S?.board||'')?'esp32s3':'esp32';
-function gxShow(){const st=$('#gxSt');if(!st||!GX)return;const cur=S?.fw||'?',lg=$('#gxLog');
- const nw=GX.m&&vcmp(GX.m.version,cur)>0,f=nw&&GX.m.files?.[gxBoard()];
- st.textContent=GX.err?'Fehler: '+GX.err:!GX.m?'Suche auf GitHub …':nw?(f?`Neue Version ${GX.m.version}${GX.m.date?' vom '+GX.m.date:''} verfügbar (installiert: ${cur})`:`Version ${GX.m.version} enthält keine Datei für dieses Board`):`Aktuell: ${cur} ist die neueste Version`;
- $('#gxIns').classList.toggle('hide',!f||gxBusy);$('#gxChk').disabled=!!gxBusy;
- const n=nw?(GX.m.changes||[]).filter(e=>vcmp(e.v,cur)>0):[];lg.classList.toggle('hide',!n.length);
- lg.innerHTML='<b>Änderungen seit '+esc(cur)+':</b>'+n.map(e=>`<div style="margin-top:6px"><b>${esc(e.v)}</b>${e.d?` <span class="mut">(${esc(e.d)})</span>`:''}<ul style="margin:4px 0 0 18px;padding:0">${(e.n||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`).join('');
- const b=$('#gxBan');if(b){b.classList.toggle('hide',!f);if(f)b.innerHTML=`🔔 Neue Firmware <b>${esc(GX.m.version)}</b> verfügbar (installiert ${esc(cur)}) – <a href="#" onclick="gxGo();return false">Änderungen ansehen</a>`}}
+// Versionen fuer dieses Board (1.40: manifest.releases, neueste zuerst; aeltere Manifeste nur version/files)
+const gxRels=()=>{const m=GX?.m;if(!m)return[];return (m.releases||[{v:m.version,d:m.date,files:m.files}]).filter(x=>x.files?.[gxBoard()])};
+const gxPick=()=>{const v=$('#gxSel')?.value;return v?gxRels().find(x=>x.v==v)||null:null};
+function gxShow(){const st=$('#gxSt');if(!st||!GX)return;const cur=S?.fw||'?',lg=$('#gxLog'),sel=$('#gxSel');
+ const rs=gxRels(),top=rs[0],nw=!!top&&vcmp(top.v,cur)>0,opts=rs.filter(x=>x.v!=cur);
+ if(sel){const keep=sel.value;sel.innerHTML=(nw?'':'<option value="">Zurück auf ältere Version …</option>')+opts.map(x=>`<option value="${esc(x.v)}">${esc(x.v)}${x.d?' vom '+esc(x.d):''}${vcmp(x.v,cur)>0?(x==top?' (neueste)':' (neuer)'):' (älter)'}</option>`).join('');
+  if(keep&&opts.some(x=>x.v==keep))sel.value=keep;sel.classList.toggle('hide',!opts.length||!!gxBusy)}
+ const p=gxPick(),up=!!p&&vcmp(p.v,cur)>0;
+ st.textContent=GX.err?'Fehler: '+GX.err:!GX.m?'Suche auf GitHub …':!rs.length?`Version ${GX.m.version} enthält keine Datei für dieses Board`:nw?`Neue Version ${top.v}${top.d?' vom '+top.d:''} verfügbar (installiert: ${cur})`:`Aktuell: ${cur} ist die neueste Version`;
+ const ib=$('#gxIns');ib.textContent=up?'Jetzt installieren':'Ältere Version installieren';ib.classList.toggle('hide',!p||!!gxBusy);$('#gxChk').disabled=!!gxBusy;
+ const n=up?(GX.m.changes||[]).filter(e=>vcmp(e.v,cur)>0&&vcmp(e.v,p.v)<=0):[];
+ lg.classList.toggle('hide',!n.length&&!(p&&!up));
+ lg.innerHTML=p&&!up?`<div class="mut">⚠ Zurück auf <b>${esc(p.v)}</b>: Einstellungen und Zählerdaten bleiben erhalten. Was es erst ab einer neueren Version gibt, fehlt dann bzw. wird ignoriert. Die neueste Version lässt sich hier jederzeit wieder installieren.</div>`
+  :'<b>Änderungen seit '+esc(cur)+':</b>'+n.map(e=>`<div style="margin-top:6px"><b>${esc(e.v)}</b>${e.d?` <span class="mut">(${esc(e.d)})</span>`:''}<ul style="margin:4px 0 0 18px;padding:0">${(e.n||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`).join('');
+ const b=$('#gxBan');if(b){b.classList.toggle('hide',!nw);if(nw)b.innerHTML=`🔔 Neue Firmware <b>${esc(top.v)}</b> verfügbar (installiert ${esc(cur)}) – <a href="#" onclick="gxGo();return false">Änderungen ansehen</a>`}}
 function gxGo(){const a=[...document.querySelectorAll('nav a')].find(x=>/System/.test(x.textContent));if(a)a.click();setTimeout(()=>{const c=$('#gxCard');if(c){c.classList.remove('closed');c.scrollIntoView({behavior:'smooth'})}},300)}
 async function gxCheck(quiet){if(gxBusy)return;GX={...(GX||{}),err:'',m:quiet?GX?.m:null};gxShow();
  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);const r=await fetch(GXB+'manifest.json?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(tm);
   if(r.status==404)throw new Error('noch keine Version auf GitHub veröffentlicht');if(!r.ok)throw new Error('GitHub antwortet HTTP '+r.status);GX={m:await r.json(),at:Date.now()}}
  catch(e){GX={err:e.name=='AbortError'?'GitHub antwortet nicht (Internet?)':/fetch/i.test(e.message)?'GitHub nicht erreichbar – hat dieser Browser Internet?':e.message}}gxShow()}
 async function gxLoad(){if(!GX||(!GX.m&&!GX.err))return gxCheck();gxShow()}
-async function gxInstall(){const f=GX?.m?.files?.[gxBoard()],cur=S?.fw;if(!f)return;const st=$('#gxSt'),bar=$('#gxBar');
- if(!confirm(`Firmware ${GX.m.version} jetzt installieren?\nDer Browser lädt die Datei von GitHub, der Energiemanager prüft Prüfsumme und Signatur und startet danach neu. Einstellungen und Zählerdaten bleiben erhalten.`))return;
+async function gxInstall(){const p=gxPick(),f=p?.files?.[gxBoard()],cur=S?.fw;if(!f)return;const st=$('#gxSt'),bar=$('#gxBar'),dn=vcmp(p.v,cur)<0;
+ if(!confirm(`Firmware ${p.v} jetzt installieren${dn?' (ältere Version statt '+cur+')':''}?\nDer Browser lädt die Datei von GitHub, der Energiemanager prüft Prüfsumme und Signatur und startet danach neu. Einstellungen und Zählerdaten bleiben erhalten.`))return;
  gxBusy=1;gxShow();$('#gxProg').classList.remove('hide');bar.style.width='0';
  try{const r=await fetch(GXB+f.file,{cache:'no-store'});if(!r.ok)throw new Error('Download: HTTP '+r.status);
   const rd=r.body.getReader(),parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;bar.style.width=Math.round(got/f.size*50)+'%';st.textContent=`Lade von GitHub … ${Math.round(got/f.size*100)} %`}
