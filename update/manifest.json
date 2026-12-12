@@ -1,21 +1,39 @@
 {
- "version": "1.40.1",
+ "version": "1.41.0",
  "date": "2026-12-12",
  "files": {
   "esp32": {
-   "file": "firmware-esp32-1.40.1.bin",
-   "size": 1735232,
-   "sha256": "e87a7da46c94c7542d794aaf0dec2d26b35819190a491e3e2e4073665a221461",
-   "sig": "304502206d0216a4799abb62596f6e63e34fff644c84d2f8abf910b0143081013750c06c022100e2a0d1336dca79eaa0004d6a6bcd4fc92b4e1071f7922c24d6a167c7b2982b8a"
+   "file": "firmware-esp32-1.41.0.bin",
+   "size": 1752320,
+   "sha256": "9cd1e54d5b777ccb273328fa41046f79eea4a150699a8f04607a220074f3fa1f",
+   "sig": "304402203def3ee4d194d461da4c952168c6d15a84e9bf51565d2d65a347480ee3798116022019ab83cb81fe87847a111c89d32fef2ecb9767238cfefe96ab2c9996ce7ee1c3"
   },
   "esp32s3": {
-   "file": "firmware-esp32s3-1.40.1.bin",
-   "size": 1685136,
-   "sha256": "8a1562ca53c372acc16d7bca2ff7c283b7422570d974bdec518b7ccc8bb46c9d",
-   "sig": "3046022100ccf3dd949466558a7cec48272b8813ec8c5c3d79518ec592fd7f0814cef60318022100f1f327e5250436744eb8656e24e7c9017b77fb7fa11b94ea390b0c9828261f82"
+   "file": "firmware-esp32s3-1.41.0.bin",
+   "size": 1701712,
+   "sha256": "83fb63a1807c2e29eff99732837e88c91d32f7c5ebf7fac4534e4d6fed5840f0",
+   "sig": "3046022100be21f1086d3e01ceba31f6195952b85bee70a39bfb73d0aeeb06477b4d158ed3022100ac511bb3807c053052bf25022359b88e209352c76bd6751d1a97071c4743ceb5"
   }
  },
  "releases": [
+  {
+   "v": "1.41.0",
+   "d": "2026-12-12",
+   "files": {
+    "esp32": {
+     "file": "firmware-esp32-1.41.0.bin",
+     "size": 1752320,
+     "sha256": "9cd1e54d5b777ccb273328fa41046f79eea4a150699a8f04607a220074f3fa1f",
+     "sig": "304402203def3ee4d194d461da4c952168c6d15a84e9bf51565d2d65a347480ee3798116022019ab83cb81fe87847a111c89d32fef2ecb9767238cfefe96ab2c9996ce7ee1c3"
+    },
+    "esp32s3": {
+     "file": "firmware-esp32s3-1.41.0.bin",
+     "size": 1701712,
+     "sha256": "83fb63a1807c2e29eff99732837e88c91d32f7c5ebf7fac4534e4d6fed5840f0",
+     "sig": "3046022100be21f1086d3e01ceba31f6195952b85bee70a39bfb73d0aeeb06477b4d158ed3022100ac511bb3807c053052bf25022359b88e209352c76bd6751d1a97071c4743ceb5"
+    }
+   }
+  },
   {
    "v": "1.40.1",
    "d": "2026-12-12",
@@ -90,6 +108,21 @@
   }
  ],
  "changes": [
+  {
+   "v": "1.41.0",
+   "d": "2026-12-12",
+   "n": [
+    "**Inbetriebnahme: Smartmeter im Heimnetz statt Netzbetreiber-Zähler.** Im Schritt „Zähler“ lässt sich statt des IR-Lesekopfs ein Zähler im Heimnetz wählen.",
+    "Die Gerätesuche findet Shelly-Zähler (Pro 3EM, 3EM-63, Pro EM, EM Gen3, 3EM und EM Gen1), Fronius Smart Meter, SMA Energy Meter / Sunny Home Manager 2.0 und Tasmota-SML-Leseköpfe.",
+    "Außerdem findet sie Netzzähler an Huawei-, Sungrow-, SolaX-, GoodWe-, Kostal-, E3/DC- und Victron-Geräten sowie SunSpec-Zähler (z. B. Kostal KSEM, SolarEdge).",
+    "Zu jedem Gerät stehen Livewerte, gesamt und je Phase, damit erkennbar ist, ob es der Zähler am Hausanschluss ist. Dazu kommen „Vorzeichen umkehren“ und „Als Smartmeter übernehmen“.",
+    "„Von Hand eintragen“, falls die Suche nichts findet.",
+    "Je Gerät steht dabei, was es außerdem für die Energiesteuerung liefert (PV, Speicher, Phasen, Spannung …).",
+    "Neue Quellen der Netzleistung unter Einstellungen → Zähler: „SMA Energy Meter / Home Manager 2.0“ (Speedwire) und „Zähler über Modbus TCP“ (Typ, Port, Unit). Shelly-Zähler mit Typauswahl (Gen2+ EM, EM1, Gen1).",
+    "Neue Schnittstelle `GET /api/meterprobe` (Livewerte eines möglichen Zählers, nur lesen).",
+    "Am Testgerät geprüft: Fronius Smart Meter über die Zählersuche. Die übrigen neuen Quellen sind nach Herstellerdoku und Home-Assistant-Integrationen umgesetzt, aber nicht an echter Hardware geprüft. Das Vorzeichen deshalb mit den Livewerten kontrollieren."
+   ]
+  },
   {
    "v": "1.40.1",
    "d": "2026-12-12",
