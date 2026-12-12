@@ -1,21 +1,107 @@
 {
- "version": "1.40.0",
+ "version": "1.40.1",
  "date": "2026-12-12",
  "files": {
   "esp32": {
-   "file": "firmware-esp32-1.40.0.bin",
-   "size": 1731008,
-   "sha256": "4cd611f35c6b151f650b0d5d17e99d499da38490d76b81f5963b9d12d8a3c617",
-   "sig": "30440220270ed3c2430947d912a02fdd1ba0fb5eacd8023936650486ffbba92dcbf01bec02206bfec61dea780a1295c6d25ea6beb3c1ce643cb06d047dde383c82a040e6376f"
+   "file": "firmware-esp32-1.40.1.bin",
+   "size": 1735232,
+   "sha256": "e87a7da46c94c7542d794aaf0dec2d26b35819190a491e3e2e4073665a221461",
+   "sig": "304502206d0216a4799abb62596f6e63e34fff644c84d2f8abf910b0143081013750c06c022100e2a0d1336dca79eaa0004d6a6bcd4fc92b4e1071f7922c24d6a167c7b2982b8a"
   },
   "esp32s3": {
-   "file": "firmware-esp32s3-1.40.0.bin",
-   "size": 1681024,
-   "sha256": "62e90c6e58ef3d9beefda0d486ef0eaa6ae45692d79bd358e3bf7107367d33cb",
-   "sig": "304402201f56f85b5e749c32f37676637d4b347620adfbfe46dd27484296f2232b92270b022021ba657d1397fc85763b8e1235940b6d41e52c4fcf30434957a8c902689352b7"
+   "file": "firmware-esp32s3-1.40.1.bin",
+   "size": 1685136,
+   "sha256": "8a1562ca53c372acc16d7bca2ff7c283b7422570d974bdec518b7ccc8bb46c9d",
+   "sig": "3046022100ccf3dd949466558a7cec48272b8813ec8c5c3d79518ec592fd7f0814cef60318022100f1f327e5250436744eb8656e24e7c9017b77fb7fa11b94ea390b0c9828261f82"
   }
  },
+ "releases": [
+  {
+   "v": "1.40.1",
+   "d": "2026-12-12",
+   "files": {
+    "esp32": {
+     "file": "firmware-esp32-1.40.1.bin",
+     "size": 1735232,
+     "sha256": "e87a7da46c94c7542d794aaf0dec2d26b35819190a491e3e2e4073665a221461",
+     "sig": "304502206d0216a4799abb62596f6e63e34fff644c84d2f8abf910b0143081013750c06c022100e2a0d1336dca79eaa0004d6a6bcd4fc92b4e1071f7922c24d6a167c7b2982b8a"
+    },
+    "esp32s3": {
+     "file": "firmware-esp32s3-1.40.1.bin",
+     "size": 1685136,
+     "sha256": "8a1562ca53c372acc16d7bca2ff7c283b7422570d974bdec518b7ccc8bb46c9d",
+     "sig": "3046022100ccf3dd949466558a7cec48272b8813ec8c5c3d79518ec592fd7f0814cef60318022100f1f327e5250436744eb8656e24e7c9017b77fb7fa11b94ea390b0c9828261f82"
+    }
+   }
+  },
+  {
+   "v": "1.40.0",
+   "d": "2026-12-12",
+   "files": {
+    "esp32": {
+     "file": "firmware-esp32-1.40.0.bin",
+     "size": 1731008,
+     "sha256": "4cd611f35c6b151f650b0d5d17e99d499da38490d76b81f5963b9d12d8a3c617",
+     "sig": "30440220270ed3c2430947d912a02fdd1ba0fb5eacd8023936650486ffbba92dcbf01bec02206bfec61dea780a1295c6d25ea6beb3c1ce643cb06d047dde383c82a040e6376f"
+    },
+    "esp32s3": {
+     "file": "firmware-esp32s3-1.40.0.bin",
+     "size": 1681024,
+     "sha256": "62e90c6e58ef3d9beefda0d486ef0eaa6ae45692d79bd358e3bf7107367d33cb",
+     "sig": "304402201f56f85b5e749c32f37676637d4b347620adfbfe46dd27484296f2232b92270b022021ba657d1397fc85763b8e1235940b6d41e52c4fcf30434957a8c902689352b7"
+    }
+   }
+  },
+  {
+   "v": "1.36.0",
+   "d": "2026-12-09",
+   "files": {
+    "esp32": {
+     "file": "firmware-esp32-1.36.0.bin",
+     "size": 1683984,
+     "sha256": "06308ef1f43c9079aa8ba006cfe11aa7a6250332523e422a6c73d295445106df",
+     "sig": "3046022100d3ba556a9c9fc9eab8f7971387e65ecf1c15648136985521b0a1d1f52ff803b502210091acf99ec2308a01c059ba40598f93e89b8f9b18d46bc1bf5280ef9cdb679c26"
+    },
+    "esp32s3": {
+     "file": "firmware-esp32s3-1.36.0.bin",
+     "size": 1634832,
+     "sha256": "469113713eebafeed2939f06d133b619b7f825c0b722064e975a81cb3708a234",
+     "sig": "3044022076cab2d0bf5c8bc7e9934f106de418afaae212ba80d1202d2d306b52478a54b4022048bb62a6053c3245ae2e31b9e9432faca9e705dff85bfc04afe082eee221d321"
+    }
+   }
+  },
+  {
+   "v": "1.35.0",
+   "d": "2026-12-09",
+   "files": {
+    "esp32": {
+     "file": "firmware-esp32-1.35.0.bin",
+     "size": 1680400,
+     "sha256": "cfb9d80ad1e4ff2d8c2e31531acd26da8db03295bb00f2ca1300910a8e043048",
+     "sig": "30450220316fc4a2a7433b63a1b7fb7ba8e9a7d2cc222a8eabbd0f569b47db7c3016adb9022100c59c838e74009d90d0a3b4bc8cd82171d0347b8674303c87853f634d2f4bb8de"
+    },
+    "esp32s3": {
+     "file": "firmware-esp32s3-1.35.0.bin",
+     "size": 1631280,
+     "sha256": "c90fb0be0b13b3150f751016a1137f4d146f543e2aecc76aa162c2f2045fa2a5",
+     "sig": "3045022100814af24a3968853cf9433188a26685ef154aff1fb994782ac3d94fd32dbe046902204f7937bac59c9647705da05f11adc44bb8d94c87194efe2d5e2dc5cf5a9041e1"
+    }
+   }
+  }
+ ],
  "changes": [
+  {
+   "v": "1.40.1",
+   "d": "2026-12-12",
+   "n": [
+    "**Fehler behoben: Backup herunterladen brach ab und legte das Gerät lahm.** Die Sicherung lag beim Senden komplett im Speicher, die Einstellungen sogar doppelt (frei blieben nur ~35 KB). Die Antwort riss nach 2–3 KB ab, und das Gerät war bis zum Watchdog-Neustart rund 8 Minuten nicht erreichbar.",
+    "Jetzt wird die Sicherung stückweise in eine Datei im Flash geschrieben und von dort gesendet.",
+    "Am Testgerät: 28,5 KB vollständig in unter 1 s, das Gerät bleibt erreichbar.",
+    "Betrifft 1.40.0 und vermutlich ältere Versionen.",
+    "Online-Update: Ältere Versionen bleiben auf GitHub erhalten und lassen sich unter System → Online-Update auswählen, falls man zurück möchte. Vor der Installation erscheint ein Hinweis, dass Einstellungen bleiben, neuere Funktionen dann aber fehlen. Auf eine neuere Version wird weiterhin hingewiesen.",
+    "Online-Update und Firmware-Update (Datei): Schalter „Vorher Sicherung (Backup) herunterladen“ (standardmäßig an). Vor dem Einspielen wird die Sicherung als `<Name>-backup-<Zeit>-vor-update-<bisherige Version>.json` gespeichert, Passwörter wie beim Haken unter „Sicherung“. Schlägt sie fehl, fragt der Energiemanager, ob trotzdem aktualisiert werden soll."
+   ]
+  },
   {
    "v": "1.40.0",
    "d": "2026-12-12",
@@ -179,62 +265,6 @@
     "Szenario-Simulation, Erstinbetriebnahme mit WLAN-Seite und Assistent am PC",
     "Textkorrekturen für Handy und PC"
    ]
-  }
- ],
- "releases": [
-  {
-   "v": "1.40.0",
-   "d": "2026-12-12",
-   "files": {
-    "esp32": {
-     "file": "firmware-esp32-1.40.0.bin",
-     "size": 1731008,
-     "sha256": "4cd611f35c6b151f650b0d5d17e99d499da38490d76b81f5963b9d12d8a3c617",
-     "sig": "30440220270ed3c2430947d912a02fdd1ba0fb5eacd8023936650486ffbba92dcbf01bec02206bfec61dea780a1295c6d25ea6beb3c1ce643cb06d047dde383c82a040e6376f"
-    },
-    "esp32s3": {
-     "file": "firmware-esp32s3-1.40.0.bin",
-     "size": 1681024,
-     "sha256": "62e90c6e58ef3d9beefda0d486ef0eaa6ae45692d79bd358e3bf7107367d33cb",
-     "sig": "304402201f56f85b5e749c32f37676637d4b347620adfbfe46dd27484296f2232b92270b022021ba657d1397fc85763b8e1235940b6d41e52c4fcf30434957a8c902689352b7"
-    }
-   }
-  },
-  {
-   "v": "1.36.0",
-   "d": "2026-12-09",
-   "files": {
-    "esp32": {
-     "file": "firmware-esp32-1.36.0.bin",
-     "size": 1683984,
-     "sha256": "06308ef1f43c9079aa8ba006cfe11aa7a6250332523e422a6c73d295445106df",
-     "sig": "3046022100d3ba556a9c9fc9eab8f7971387e65ecf1c15648136985521b0a1d1f52ff803b502210091acf99ec2308a01c059ba40598f93e89b8f9b18d46bc1bf5280ef9cdb679c26"
-    },
-    "esp32s3": {
-     "file": "firmware-esp32s3-1.36.0.bin",
-     "size": 1634832,
-     "sha256": "469113713eebafeed2939f06d133b619b7f825c0b722064e975a81cb3708a234",
-     "sig": "3044022076cab2d0bf5c8bc7e9934f106de418afaae212ba80d1202d2d306b52478a54b4022048bb62a6053c3245ae2e31b9e9432faca9e705dff85bfc04afe082eee221d321"
-    }
-   }
-  },
-  {
-   "v": "1.35.0",
-   "d": "2026-12-09",
-   "files": {
-    "esp32": {
-     "file": "firmware-esp32-1.35.0.bin",
-     "size": 1680400,
-     "sha256": "cfb9d80ad1e4ff2d8c2e31531acd26da8db03295bb00f2ca1300910a8e043048",
-     "sig": "30450220316fc4a2a7433b63a1b7fb7ba8e9a7d2cc222a8eabbd0f569b47db7c3016adb9022100c59c838e74009d90d0a3b4bc8cd82171d0347b8674303c87853f634d2f4bb8de"
-    },
-    "esp32s3": {
-     "file": "firmware-esp32s3-1.35.0.bin",
-     "size": 1631280,
-     "sha256": "c90fb0be0b13b3150f751016a1137f4d146f543e2aecc76aa162c2f2045fa2a5",
-     "sig": "3045022100814af24a3968853cf9433188a26685ef154aff1fb994782ac3d94fd32dbe046902204f7937bac59c9647705da05f11adc44bb8d94c87194efe2d5e2dc5cf5a9041e1"
-    }
-   }
   }
  ]
 }
