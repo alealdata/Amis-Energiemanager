@@ -100,7 +100,7 @@ window.fetch=async(u,o={})=>{u=String(u);window.__calls=(window.__calls||[]);win
   if(u.startsWith('/api/config')&&(!o.method||o.method=='GET')){const j=await r.clone().json();j.fc=j.fc||{src:1,lat:48.2927,lon:14.2909,eff:85};
    if(!j.fc.planes){j.fc.planes=[...Array(10).keys()].map(i=>({kwp:i==0?6.2:i==1?4:0,tilt:i<2?18:30,azc:i==0?95:i==1?275:180}))}j.fc.learn=j.fc.learn??true;
    j.pv=j.pv||[...Array(4).keys()].map(i=>({type:i==0?1:i==1?3:0,name:i==0?'Garage':i==1?'Balkon':'',host:i==0?'192.168.1.8':i==1?'tele/balkon/SENSOR':'',port:502,unit:1,path:i==1?'ENERGY.Power':'',scale:1}));
-   j.eeg=Object.assign({interval:60,mqttEn:false,httpEn:false,inSrc:1,inUrl:'https://eeg.example/api/frei',inPath:'surplus_w',inToken:'',inScale:1,inInterval:60},j.eeg||{},{});j.dev.forEach((d,i)=>d.eegEn=d.eegEn??(i==4));return J(j)}
+   j.eeg=Object.assign({interval:60,mqttEn:false,httpEn:false,inSrc:1,inUrl:'https://eeg.example/api/frei',inPath:'surplus_w',inToken:'',inScale:1,inInterval:60,inOwn:true,inHold:60},j.eeg||{},{});j.dev.forEach(d=>{if(d.eegMaxW==null)d.eegMaxW=0});j.dev.forEach((d,i)=>d.eegEn=d.eegEn??(i==4));return J(j)}
   if(u.startsWith('/api/status')){const j=await r.clone().json();j.pvs={any:true,valid:false,w:6010,src:[{i:0,name:'Garage',ok:true,w:780,st:'OK (Modell 103)'},{i:1,name:'Balkon',ok:false,st:'MQTT: Wert unlesbar'}]};
    {const om=window.__om??2;j.ctrl={mode:om,lm:om==1||om==2,why:om==0?0:om==1?1:2,fcWh:3200}}
    j.eegIn={valid:true,w:3200,st:'OK'};j.sur.eegW=3200;if(j.fc)j.fc.learn=learn;return J(j)}
@@ -563,6 +563,7 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
    <div class="qMini"><div id="ovQg"></div><div><div class="qBig" id="ovQv">–</div><div class="mut" id="ovQs" style="font-size:14px;margin-top:4px"></div></div></div>
    <div class="mut" id="ovQm" style="margin-top:8px"></div></div>
   <div class="card"><h3 style="margin-top:0">Heute</h3><div class="k4" id="ovToday"><div><small>Erzeugt</small><b>–</b></div></div></div>
+  <div class="card hide" id="ovSocC"><h3 style="margin-top:0">Auto-SOC</h3><div id="ovSoc"></div></div>
  </div></div>
  <div class="card"><div class="hd2" style="margin-bottom:10px"><h3 id="plH">Plan</h3><a onclick="tabGo('ru')">Alle Geräte</a></div><div class="plT" id="plT"></div><div id="ovPlan"></div></div>
  <div class="card hide xp" id="fcCard" style="margin-top:16px"><h3 style="margin-top:0">PV-Prognose</h3><div id="fcTiles" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:40px;margin-bottom:6px"></div><div id="fcChart"></div><div class="mut" id="fcSun" style="margin-top:4px"></div><div class="mut" id="fcSt"></div></div>
@@ -592,7 +593,7 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
  <h1 id="nzH1">Netz</h1>
  <div class="nzHero"><div class="card"><div class="mut" style="display:flex;justify-content:space-between"><span id="nzPer"></span><span id="nzSt2"></span></div>
   <div id="nzG"></div><div class="qBig" id="nzV" style="font-size:64px">–</div><div class="mut" id="nzSub" style="font-size:17px"></div>
-  <div class="nzBox"><div><small>Restzeit</small><b id="nzR">–</b></div><div><small>Luft bis Grenze</small><b id="nzL">–</b></div><div><small>Status</small><b id="nzS">–</b></div></div></div>
+  <div class="nzBox"><div><small>Restzeit</small><b id="nzR">–</b></div><div><small>mögliche Leistung bis Ende Messperiode</small><b id="nzL">–</b></div><div><small>Status</small><b id="nzS">–</b></div></div></div>
   <div class="nzSide"><div class="card"><h3 style="margin-top:0">Letzte 4 Stunden</h3><div class="l4" id="nzBars"></div><div class="mut" style="display:flex;justify-content:space-between;margin-top:6px" id="nzBarL"></div></div>
    <div class="card"><h3 style="margin:0 0 2px">Wenn es knapp wird</h3><div class="mut" style="margin-bottom:12px">wird in dieser Reihenfolge reduziert bzw. abgeschaltet</div><ol class="shed" id="nzShed"></ol></div></div></div>
  <div class="card" id="gCard"><h3 style="margin-top:0">Grenzen für den Energiemanager <span class="seg" style="margin-left:8px;vertical-align:middle"><button id="gvT" onclick="gSetMode('t')">Tacho</button><button id="gvB" onclick="gSetMode('b')">Balken</button></span></h3>
@@ -972,7 +973,7 @@ function devCard(s){const p='dev.'+s+'.',d=C.dev[s];
  <div class="tR${s} tG${s}">${fld('Speicherinhalt',p+'tempVolL',{unit:'l',min:10})}</div>
  <div class="tR${s}" style="grid-column:1/-1"><button class="sec sm" onclick="tempStats(${s})">Temperaturverlauf (31 Tage)</button><div id="tSt${s}" class="mut" style="margin-top:8px"></div></div></div></div>
  <h3>Viertelstunden-Regelung</h3>
- <div class="grid">${tgl('Darf bei Bezugsgrenze abgeworfen / reduziert werden',p+'peakShed')}<div class="aK${s}">${fld('Leistung bei 1/4h-Bezugsgrenze (0 = so weit nötig)',p+'peakMinW',{unit:'W',min:0,max:22000})}</div><div class="oO${s}" style="grid-column:1/-1">${tgl('OCPP-Abrechnung (Wallbox): Ladevorgang nie unterbrechen – mind. diese Leistung (1,4 kW), notfalls aus dem Netz',p+'ocpp')}</div>${tgl('Darf bei Lieferungsgrenze zugeschaltet / erhöht werden',p+'peakForce')}<div class="eE" style="grid-column:1/-1">${tgl('Verfügbare Leistung der Energiegemeinschaft als Überschuss nutzen',p+'eegEn')}</div></div>
+ <div class="grid">${tgl('Darf bei Bezugsgrenze abgeworfen / reduziert werden',p+'peakShed')}<div class="aK${s}">${fld('Leistung bei 1/4h-Bezugsgrenze (0 = so weit nötig)',p+'peakMinW',{unit:'W',min:0,max:22000})}</div><div class="oO${s}" style="grid-column:1/-1">${tgl('OCPP-Abrechnung (Wallbox): Ladevorgang nie unterbrechen – mind. diese Leistung (1,4 kW), notfalls aus dem Netz',p+'ocpp')}</div>${tgl('Darf bei Lieferungsgrenze zugeschaltet / erhöht werden',p+'peakForce')}<div class="eE" style="grid-column:1/-1">${tgl('Verfügbare Leistung der Energiegemeinschaft als Überschuss nutzen',p+'eegEn')}</div><div class="eE">${fld('Höchstens aus der Energiegemeinschaft (0 = ohne Grenze)',p+'eegMaxW',{unit:'W',min:0,max:22000,step:100})}</div></div>
  <h3>Statistik <button class="sec sm" onclick="devStats(${s})">Aktualisieren</button></h3><div id="dStat${s}" class="mut">–</div>
  <details class="setup"${devUsed(d)?'':' open'}><summary>Einrichtung – Ausgang, Messung, Fühler, Sperreingang</summary>
  <div class="mut" style="margin:-4px 0 6px">Anschluss, Adressen und Kanäle – wird normalerweise nur einmal bei der Einrichtung festgelegt. Gefundene Geräte und Kanäle lassen sich direkt auswählen.</div>
@@ -1487,7 +1488,7 @@ function ovDraw(s,m,p,fo,pv,dT){$('#ovDate').textContent=dT;
  $('#ovQs').textContent=p.active?'noch '+mmss(p.remain)+' · '+p.status:(p.status||'');
  $('#ovQm').textContent='Monatsspitze '+kw1(p.monthMaxImpW)+(p.allowedMaxW?' · Grenze '+kw1(p.allowedMaxW):'')+(+C?.peak?.gridImpKW?' · Bezugsrecht '+nf.format(+C.peak.gridImpKW)+' kW':'');
  if(EB){const c=ebCalc(EB.day);$('#ovToday').innerHTML=[['Erzeugt',kwh1(c.pv),'var(--pv)'],['Verbraucht',kwh1(c.use),''],['Geliefert',kwh1(c.exp),'var(--ok)'],['Autarkie',pc(c.au),'']].map(([a,b,col])=>`<div><small>${a}</small><b style="color:${col}">${b}</b></div>`).join('')}
- planDraw(s)}
+ ovSocDraw(s);planDraw(s)}
 // Plan: jetzt bis +8 h; laufende Geraete, eingeplante Netztarif-Viertelstunden, Zielzeiten (nur bekannte Zeiten, nichts geschaetzt)
 function planDraw(s,P){P=P||{h:'#plH',t:'#plT',b:'#ovPlan',hrs:8,max:6};if(!C)return;const t0=Date.now()/1000,span=P.hrs*3600,x=t=>Math.max(0,Math.min(100,(t-t0)/span*100)),hm=t=>new Date(t*1000).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
  const lt=new Date();{const eh=new Date((t0+span)*1000).getHours();$(P.h).textContent='Plan bis '+(eh?eh+' Uhr':'Mitternacht')}
@@ -1509,7 +1510,7 @@ function nzDraw(s,p){const q=qVal(p),safe=qSafe(p),fz=(FUSE[C?.peak?.mainFuseA]|
  if(p.active){const f=t=>new Date(t*1000).toTimeString().slice(0,5);$('#nzPer').textContent='Messperiode '+f(p.qStart)+'–'+f(p.qStart+900)}$('#nzSt2').textContent=p.status||'';
  const box=$('#nzG');if(C&&box){const w=Math.min(560,box.clientWidth||400);box.innerHTML=gaugeSvg(true,w)}
  $('#nzV').textContent=q==null?'–':(q<0?'−':'')+kw1(Math.abs(q));$('#nzV').style.color=q==null?'':q<0?'var(--ok)':safe?'var(--ink)':'var(--bad)';
- $('#nzSub').textContent=p.active?`Mittelwert bisher ${(p.avgExpW||0)>(p.avgImpW||0)?'−'+kw1(p.avgExpW):kw1(p.avgImpW)} · Hochrechnung`:'';
+ $('#nzSub').textContent=p.active?'Prognose aktuelle 1/4h Messperiode':'';$('#nzSub').title=p.active?`Mittelwert bisher ${(p.avgExpW||0)>(p.avgImpW||0)?'−'+kw1(p.avgExpW):kw1(p.avgImpW)}`:'';
  $('#nzR').textContent=p.active?mmss(p.remain):'–';$('#nzL').textContent=lim?kw1(Math.max(0,air)):'–';$('#nzS').textContent=p.active?(safe?'Sicher':'Knapp'):'–';$('#nzS').style.color=p.active?(safe?'var(--ok)':'var(--bad)'):'';
  if(H&&H.hist){const L=H.hist.slice(-16),mx=Math.max(1000,H.maxImportW||0,...L.map(r=>Math.max(r[1],r[2])))*1.1,hh=72,lt=H.maxImportW?Math.round(hh-H.maxImportW/mx*hh):null;
   $('#nzBars').innerHTML=(lt!=null?`<div style="position:absolute;left:0;right:0;top:${lt}px;border-top:2px dashed var(--bad);flex:none" title="Grenze ${kw1(H.maxImportW)}"></div>`:'')+L.map(r=>`<div title="${new Date(r[0]*1000).toTimeString().slice(0,5)}: Bezug ${W(r[1])} · Lieferung ${W(r[2])}"><div style="height:${hh}px;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid var(--line)"><i style="height:${Math.round(r[1]/mx*hh)}px;background:var(--bad)"></i></div><div style="height:${hh}px"><i style="height:${Math.round(r[2]/mx*hh)}px;background:var(--ok)"></i></div></div>`).join('');
@@ -1646,7 +1647,9 @@ function buildAll(){
  $('#seEegIn').innerHTML=sel('Quelle','eeg.inSrc',['Aus','HTTP-GET (JSON)','MQTT (Haus-Broker)','MQTT (Broker der Energiegemeinschaft, oben)'])+'<span></span>'+
   '<div class="eI">'+fld('URL bzw. Topic','eeg.inUrl',{type:'text',ph:'https://…/api/verfuegbar  bzw.  eeg/xyz/frei'})+'</div><div class="eI">'+fld('JSON-Pfad (leer = Zahl)','eeg.inPath',{type:'text',ph:'z. B. data.surplus_w'})+'</div>'+
   '<div class="eI">'+fld('Faktor (z. B. 1000 bei kW)','eeg.inScale',{step:'any'})+'</div><div class="eH">'+fld('Abfrageintervall','eeg.inInterval',{unit:'s',min:10})+'</div>'+
-  '<div class="eH">'+fld('Token (Authorization: Bearer, optional)','eeg.inToken',{type:'password'})+'</div>';
+  '<div class="eH">'+fld('Token (Authorization: Bearer, optional)','eeg.inToken',{type:'password'})+'</div>'+
+  '<div class="eI" style="grid-column:1/-1">'+tgl('Wert enthält meine eigene Einspeisung / meinen Bezug (Summe der Gemeinschaft)','eeg.inOwn')+'<div class="mut" style="margin-top:4px">Dann wird der eigene Anteil herausgerechnet, damit die eigene Einspeisung nicht doppelt zählt und sich ein Gerät nicht selbst wieder abschaltet.</div></div>'+
+  '<div class="eI">'+fld('Steigenden Wert erst übernehmen nach','eeg.inHold',{unit:'s',min:0,max:900})+'</div>';
  $('#seOw').innerHTML=fld('GPIO 1-Wire-Bus (-1 = aus)','net.owPin',{min:-1,max:48})+'<div class="mut" id="owRec" style="align-self:end"></div>';owRec();
  $('#seEeg').innerHTML=fld('Sendeintervall','eeg.interval',{unit:'s',min:10})+'<span></span>'+
   tgl('MQTT senden','eeg.mqttEn')+tgl('TLS (verschlüsselt)','eeg.mqttTls')+fld('MQTT Broker','eeg.mqttHost',{type:'text',ph:'z. B. mqtt.eeg-plattform.at'})+fld('MQTT Port','eeg.mqttPort',{min:1,max:65535})+
@@ -1687,7 +1690,13 @@ const hmm=x=>Math.floor(x/3600)+':'+String(Math.floor(x%3600/60)).padStart(2,'0'
 function goalText(d){const g=d.goal;if(!g)return '';const t=`Zielzeit in ${hmm(g.deadlineS)} h`;
  if(g.needWh<0)return 'Ladeziel: Auto-SOC unbekannt – bitte eingeben oder per API/MQTT melden · '+t;
  if(g.needWh==0)return 'Ladeziel erreicht · '+t;return `Ladeziel: noch ${nf.format(Math.round(g.needWh/100)/10)} kWh · ${t}`+(g.pvWh>0?` · PV-Prognose bis dahin ${kwh2(g.pvWh)}`:'')+(g.active?(g.tarOn?' · Netzladung im günstigen Netztarif':' · Netzladung aktiv'):' · bis dahin mit Überschuss')+tarTx(g)}
-async function setSoc(s,quiet){const e=$('#soc'+s),m=$('#socMsg'+s);if(!e)return false;const t=e.value.trim().replace(',','.');if(t==='')return false;const v=+t;
+// 1.40: Auto-SOC schnell auf der Uebersicht eingeben - go-e-Wallbox mit Quelle "Manuell", Auto angesteckt
+let ovSocKey='';
+function ovSocDraw(s){const L=(C?.dev||[]).map((d,i)=>[d,i]).filter(([d,i])=>devUsed(d)&&d.target==4&&!+d.socSrc&&s?.dev?.[i]&&s.dev[i].car!=1);
+ $('#ovSocC').classList.toggle('hide',!L.length);const k=L.map(x=>x[1]).join(',');
+ if(k!=ovSocKey){ovSocKey=k;$('#ovSoc').innerHTML=L.map(([d,i])=>`<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><label class="f" style="flex:1"><span>${esc(d.name)} – SOC laut Fahrzeug</span><input id="ovSoc${i}" type="text" inputmode="decimal" placeholder="z. B. 35" onkeydown="if(event.key=='Enter'){setSoc(${i},0,'ovSoc');return false}"><i>%</i></label><button type="button" class="sec sm" onclick="setSoc(${i},0,'ovSoc')">Übernehmen</button></div><div class="mut" id="ovSocMsg${i}" style="margin-top:4px"></div>`).join('')}
+ L.forEach(([d,i])=>{const m=$('#ovSocMsg'+i);if(m&&!m.querySelector('b'))m.textContent=s.dev[i].soc!=null?'aktuell (hochgerechnet) '+nf.format(+s.dev[i].soc)+' %':'noch kein SOC – für Ladeziel bitte eingeben'})}
+async function setSoc(s,quiet,pre='soc'){const e=$('#'+pre+s),m=$('#'+pre+'Msg'+s);if(!e)return false;const t=e.value.trim().replace(',','.');if(t==='')return false;const v=+t;
  if(!(v>=0&&v<=100)){if(m)m.innerHTML='<b style="color:var(--bad)">SOC muss zwischen 0 und 100 % liegen.</b>';return false}
  try{await api(`/api/set?dev=${s}&soc=${v}`);e.value='';if(m)m.innerHTML=`<b style="color:var(--ok)">✓ Auto-SOC ${nf.format(v)} % übernommen</b>`;if(!quiet)poll();return true}catch(x){if(m)m.textContent='Fehler: '+x.message;return false}}
 const tr=rows=>rows.map(r=>r.length>2&&r[2]===''?`<tr><td>${r[0]}</td><td class="n" colspan="2">${esc(r[1])}</td></tr>`:`<tr><td>${r[0]}</td><td class="n">${esc(r[1])}</td>${r.length>2?`<td class="n">${esc(r[2])}</td>`:''}</tr>`).join('');
@@ -1719,7 +1728,7 @@ function render(){ui2();const s=S,m=s.meter,p=s.peak;if(cmI==0&&!$('#cm').classL
   const ba=fo.ba,gc=fo.gc;if($('#baSt')&&ba)$('#baSt').textContent='Status: '+ba.st+(ba.blocked?' (10 min gesperrt)':'');if($('#gcSt'))$('#gcSt').textContent=gc?'Status Netzladen: '+gc.st+(gc.extW?' · Befehl '+W(gc.extW)+' noch '+gc.extMin+' min':'')+(gc.fcWh>=0?' · Ziel '+gc.soc+' % (eingeplante PV bis Tagesende '+kwh2(gc.fcWh)+')':C?.fro?.gcFc&&gc.src==1?' · ohne PV-Prognose: Ziel '+gc.soc+' %':'')+(gc.tarCt!=null?' · Netztarif jetzt '+nf.format(gc.tarCt)+' ct/kWh'+(gc.tarNeed!=null?' (Rang '+(gc.tarRank+1)+' von '+gc.tarN+' Viertelstunden, benötigt '+gc.tarNeed+')':''):C?.fro?.gcTar?' · kein Netztarif bekannt':''):'';
   $('#froSub').textContent=(gc&&gc.act?'Netzladen '+(gc.w?W(gc.w):'pausiert')+(gc.src==2?' (Befehl)':gc.src==3?' (Netztarif)':' (Zeitfenster)')+' bis '+gc.soc+' % · ':ba&&ba.w>0?'Speicher stützt 1/4h ('+(ba.test?'Test, ':'')+'mind. '+W(ba.w)+') · ':ba&&ba.w<0?'Netzladen gedrosselt auf '+W(-ba.w-1)+' (1/4h-Grenze) · ':ba&&ba.blocked?'Speicher-Steuerung: '+ba.st+' · ':'')+(pvMiss.length?'PV teilweise (fehlt: '+pvMiss.join(', ')+') · ':'')+(fo.valid?bat:bat+(fo.enabled?'Fronius: '+fo.status:'')).replace(/ · $/,'');$('#socBar').style.width=(fo.soc>=0?fo.soc:0)+'%';
   $('#froSur').textContent=['','Speicher hat Vorrang (SOC unter '+su.minSoc+' %)','Speicher-Ladeleistung zählt als Überschuss','Speicherdaten fehlen – nur Netzleistung','PV-Prognose reicht: Geräte vor dem Speicher (SOC unter '+su.minSoc+' %)','PV-Prognose schwach: Speicher bevorzugt bis '+su.holdSoc+' %'][su.batt]}
- const ei=s.eegIn;$('#eegTile').classList.toggle('hide',!ei);if(ei){$('#eegV').textContent=ei.valid?W(ei.w):'–';$('#eegSub').textContent=(ei.valid?(ei.w>0?'in der Gemeinschaft verfügbar':'kein Überschuss in der Gemeinschaft'):'')+' · '+ei.st+(su&&su.eegW?' · für freigegebene Geräte genutzt':'');if($('#eegInSt'))$('#eegInSt').textContent='Status: '+ei.st+(ei.valid?' · '+W(ei.w):'')}
+ const ei=s.eegIn;$('#eegTile').classList.toggle('hide',!ei);if(ei){$('#eegV').textContent=ei.valid?W(ei.w):'–';$('#eegSub').textContent=(ei.valid?(ei.w>0?'in der Gemeinschaft verfügbar':'kein Überschuss in der Gemeinschaft'):'')+' · '+ei.st+(su&&su.eegW?' · für freigegebene Geräte genutzt':'')+(su&&su.eegRaw!=null&&C?.eeg?.inOwn&&ei.valid?' · ohne eigenen Anteil '+W(su.eegRaw):'');if($('#eegInSt'))$('#eegInSt').textContent='Status: '+ei.st+(ei.valid?' · '+W(ei.w):'')}
  if(s.fc&&s.fc.learn&&$('#fcLearn')&&tab=='se')$('#fcLearn').innerHTML=learnText({...s.fc.learn,hist:FC?.learn?.hist});
  (pv.src||[]).forEach(x=>{const e=$('#pvSt'+x.i);if(e)e.textContent='Status: '+x.st+(x.ok?' · '+W(x.w):'')});
  {const sv2=Math.hypot(m.psaldo||0,m.qsaldo||0),pf=sv2>0?Math.abs(m.psaldo||0)/sv2:null,am=m.source==0;
