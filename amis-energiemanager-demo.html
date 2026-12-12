@@ -1498,7 +1498,7 @@ function planDraw(s,P){P=P||{h:'#plH',t:'#plT',b:'#ovPlan',hrs:8,max:6};if(!C)re
   const txt=esc(d.status||'')+(dl?' · Ziel '+hm(dl):'');
   h+=`<div class="plR"><div class="plN"><span class="efDot" style="background:${col}"></span><b title="${esc(d.name)}">${esc(d.name)}</b></div><div class="plB"><span style="${d.on?'left:'+Math.max(8,dl?x(dl):12)+'%':''}">${txt}</span>${bars}</div><div class="plV">${d.on?kw1(d.w||d.cmdW||0):d.mode==0?'Aus':'–'}</div></div>`});
  $(P.b).innerHTML=h||'<div class="mut">Noch keine Geräte eingerichtet.</div>'}
-function nzDraw(s,p){const q=qVal(p),safe=qSafe(p),lim=p.allowedMaxW||0,air=lim-(p.predImpW||0);
+function nzDraw(s,p){const q=qVal(p),safe=qSafe(p),fz=(FUSE[C?.peak?.mainFuseA]||0)*1000,l0=p.allowedMaxW||0,lim=fz&&l0?Math.min(l0,fz):l0,air=lim-(p.predImpW||0);   // nie mehr Luft als die Hauptsicherung hergibt
  $('#nzH1').textContent=p.active?`Netz: Viertelstunde ${safe?'sicher':'knapp'}`+(lim?` – ${kw1(Math.max(0,air))} Luft bis zur Grenze`:''):'Netz: '+(p.status||'keine Daten');
  if(p.active){const f=t=>new Date(t*1000).toTimeString().slice(0,5);$('#nzPer').textContent='Messperiode '+f(p.qStart)+'–'+f(p.qStart+900)}$('#nzSt2').textContent=p.status||'';
  const box=$('#nzG');if(C&&box){const w=Math.min(560,box.clientWidth||400);box.innerHTML=gaugeSvg(true,w)}
