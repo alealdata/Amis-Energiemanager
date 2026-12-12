@@ -180,5 +180,61 @@
     "Textkorrekturen für Handy und PC"
    ]
   }
+ ],
+ "releases": [
+  {
+   "v": "1.40.0",
+   "d": "2026-12-12",
+   "files": {
+    "esp32": {
+     "file": "firmware-esp32-1.40.0.bin",
+     "size": 1731008,
+     "sha256": "4cd611f35c6b151f650b0d5d17e99d499da38490d76b81f5963b9d12d8a3c617",
+     "sig": "30440220270ed3c2430947d912a02fdd1ba0fb5eacd8023936650486ffbba92dcbf01bec02206bfec61dea780a1295c6d25ea6beb3c1ce643cb06d047dde383c82a040e6376f"
+    },
+    "esp32s3": {
+     "file": "firmware-esp32s3-1.40.0.bin",
+     "size": 1681024,
+     "sha256": "62e90c6e58ef3d9beefda0d486ef0eaa6ae45692d79bd358e3bf7107367d33cb",
+     "sig": "304402201f56f85b5e749c32f37676637d4b347620adfbfe46dd27484296f2232b92270b022021ba657d1397fc85763b8e1235940b6d41e52c4fcf30434957a8c902689352b7"
+    }
+   }
+  },
+  {
+   "v": "1.36.0",
+   "d": "2026-12-09",
+   "files": {
+    "esp32": {
+     "file": "firmware-esp32-1.36.0.bin",
+     "size": 1683984,
+     "sha256": "06308ef1f43c9079aa8ba006cfe11aa7a6250332523e422a6c73d295445106df",
+     "sig": "3046022100d3ba556a9c9fc9eab8f7971387e65ecf1c15648136985521b0a1d1f52ff803b502210091acf99ec2308a01c059ba40598f93e89b8f9b18d46bc1bf5280ef9cdb679c26"
+    },
+    "esp32s3": {
+     "file": "firmware-esp32s3-1.36.0.bin",
+     "size": 1634832,
+     "sha256": "469113713eebafeed2939f06d133b619b7f825c0b722064e975a81cb3708a234",
+     "sig": "3044022076cab2d0bf5c8bc7e9934f106de418afaae212ba80d1202d2d306b52478a54b4022048bb62a6053c3245ae2e31b9e9432faca9e705dff85bfc04afe082eee221d321"
+    }
+   }
+  },
+  {
+   "v": "1.35.0",
+   "d": "2026-12-09",
+   "files": {
+    "esp32": {
+     "file": "firmware-esp32-1.35.0.bin",
+     "size": 1680400,
+     "sha256": "cfb9d80ad1e4ff2d8c2e31531acd26da8db03295bb00f2ca1300910a8e043048",
+     "sig": "30450220316fc4a2a7433b63a1b7fb7ba8e9a7d2cc222a8eabbd0f569b47db7c3016adb9022100c59c838e74009d90d0a3b4bc8cd82171d0347b8674303c87853f634d2f4bb8de"
+    },
+    "esp32s3": {
+     "file": "firmware-esp32s3-1.35.0.bin",
+     "size": 1631280,
+     "sha256": "c90fb0be0b13b3150f751016a1137f4d146f543e2aecc76aa162c2f2045fa2a5",
+     "sig": "3045022100814af24a3968853cf9433188a26685ef154aff1fb994782ac3d94fd32dbe046902204f7937bac59c9647705da05f11adc44bb8d94c87194efe2d5e2dc5cf5a9041e1"
+    }
+   }
+  }
  ]
 }
