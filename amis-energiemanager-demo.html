@@ -532,7 +532,7 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
 @media(max-width:720px){header b{font-size:15px;white-space:nowrap}.tile{padding:12px}.tile small{font-size:12px}}
 @media(max-width:330px){.g3{grid-template-columns:1fr}header b{font-size:13px}}
 @media(max-width:720px){
- #t-ov{display:flex;flex-direction:column}#t-ov>.card:has(#ovOut){order:1;margin-top:12px!important}#t-ov>#efCard{order:-2}#t-ov>#fcCard{order:-1;margin-top:12px!important}#t-ov>.card:has(#ovMeter){order:3}
+ #t-ov>#fcCard{margin-top:12px!important}   /* 1.40: keine Umsortierung mehr - Handy zeigt dieselbe Reihenfolge wie der PC */
  #t-ov .tile small{line-height:1.35}
  #ovOut .seg{display:inline-flex;width:auto;max-width:100%}#ovOut .seg button{flex:0 0 auto;width:calc((100vw - 64px)/4);min-height:42px;font-size:14px;padding:6px 4px}
  #ovOut td .mut{line-height:1.35}
