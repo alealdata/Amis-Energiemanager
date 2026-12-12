@@ -563,7 +563,7 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
    <div class="qMini"><div id="ovQg"></div><div><div class="qBig" id="ovQv">–</div><div class="mut" id="ovQs" style="font-size:14px;margin-top:4px"></div></div></div>
    <div class="mut" id="ovQm" style="margin-top:8px"></div></div>
   <div class="card"><h3 style="margin-top:0">Heute</h3><div class="k4" id="ovToday"><div><small>Erzeugt</small><b>–</b></div></div></div>
-  <div class="card hide" id="ovSocC"><h3 style="margin-top:0">Auto-SOC</h3><div id="ovSoc"></div></div>
+  <div class="card hide" id="ovSocC"><h3 style="margin-top:0" id="ovSocH">Auto-SOC</h3><div id="ovSoc"></div></div>
  </div></div>
  <div class="card"><div class="hd2" style="margin-bottom:10px"><h3 id="plH">Plan</h3><a onclick="tabGo('ru')">Alle Geräte</a></div><div class="plT" id="plT"></div><div id="ovPlan"></div></div>
  <div class="card hide xp" id="fcCard" style="margin-top:16px"><h3 style="margin-top:0">PV-Prognose</h3><div id="fcTiles" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:40px;margin-bottom:6px"></div><div id="fcChart"></div><div class="mut" id="fcSun" style="margin-top:4px"></div><div class="mut" id="fcSt"></div></div>
@@ -1485,8 +1485,8 @@ function ui2(){if(!S)return;const s=S,m=s.meter||{},p=s.peak||{},fo=s.fro||{},pv
 function ovDraw(s,m,p,fo,pv,dT){$('#ovDate').textContent=dT;
  const g=m.fresh?m.psaldo:null,pvW=pv.any?pv.w:(fo.enabled&&fo.valid?fo.pv:0),run=(s.dev||[]).filter((d,i)=>d.on&&(!C||devUsed(C.dev[i]))).map(d=>d.name);
  let h;if(g==null)h=m.error||'Keine Zählerdaten';else{h=g<0?'Überschuss '+kw1(-g):'Bezug '+kw1(g);
-  if(run.length)h+=' – '+(run.length>2?run.slice(0,2).join(', ')+' und '+(run.length-2)+' weitere':run.join(' und '))+(run.length==1?' läuft':' laufen')+(g<=0&&pvW>0?' mit Sonne':'');else if(pvW>0)h+=' · PV '+kw1(pvW)}
- $('#ovH1').textContent=h;
+  if(run.length)h+=' · '+(run.length==1?run[0]+' läuft':run.length+' Geräte laufen')+(g<=0&&pvW>0?' mit Sonne':'');else if(pvW>0)h+=' · PV '+kw1(pvW)}
+ $('#ovH1').textContent=h;$('#ovH1').title=run.length?'Laufen: '+run.join(', '):'';
  if(C)$('#ovQg').innerHTML=gaugeSvg(false);const q=qVal(p);
  $('#ovQv').textContent=q==null?'–':(q<0?'−':'')+kw1(Math.abs(q));$('#ovQv').style.color=q==null?'':q<0?'var(--ok)':qSafe(p)?'var(--ink)':'var(--bad)';
  $('#ovQs').textContent=p.active?'noch '+mmss(p.remain)+' · '+p.status:(p.status||'');
@@ -1510,7 +1510,7 @@ function planDraw(s,P){P=P||{h:'#plH',t:'#plT',b:'#ovPlan',hrs:8,max:6};if(!C)re
   const sl=d.on?Math.max(8,dl?x(dl):12):0;h+=`<div class="plR"><div class="plN"><span class="efDot" style="background:${col}"></span><b title="${esc(d.name)}">${esc(d.name)}</b></div><div class="plB" title="${txt}"><span style="${d.on?'left:'+sl+'%':''}">${sl>72?'':txt}</span>${bars}</div><div class="plV">${d.on?kw1(d.w||d.cmdW||0):d.mode==0?'Aus':'–'}</div></div>`});
  $(P.b).innerHTML=h||'<div class="mut">Noch keine Geräte eingerichtet.</div>'}
 function nzDraw(s,p){const m=s?.meter||{},pw=m.fresh?(+m.psaldo||0):null,q=qVal(p),safe=qSafe(p),fz=(FUSE[C?.peak?.mainFuseA]||0)*1000,l0=p.allowedMaxW||0,lim=fz&&l0?Math.min(l0,fz):l0,air=lim-(p.predImpW||0);   // nie mehr Luft als die Hauptsicherung hergibt
- $('#nzH1').textContent=p.active?`Netz: Viertelstunde ${safe?'sicher':'knapp'}`+(lim?` – ${kw1(Math.max(0,air))} mögliche Leistung bis Ende Messperiode`:''):'Netz: '+(p.status||'keine Daten');
+ $('#nzH1').textContent=p.active?`Viertelstunde ${safe?'sicher':'knapp'}`+(lim?` · noch ${kw1(Math.max(0,air))} möglich`:''):'Netz: '+(p.status||'keine Daten');
  if(p.active){const f=t=>new Date(t*1000).toTimeString().slice(0,5);$('#nzPer').textContent='Messperiode '+f(p.qStart)+'–'+f(p.qStart+900)}$('#nzSt2').textContent=p.status||'';
  const box=$('#nzG');if(C&&box){const w=Math.min(560,box.clientWidth||400);box.innerHTML=gaugeSvg(true,w)}
  $('#nzV').textContent=pw==null?'–':(pw<0?'−':'')+kw1(Math.abs(pw));$('#nzV').style.color=pw==null?'':pw<0?'var(--ok)':'var(--ink)';$('#nzV').title='aktuelle Wirkleistung am Netz (Bezug +, Lieferung −)';
@@ -1698,9 +1698,15 @@ function goalText(d){const g=d.goal;if(!g)return '';const t=`Zielzeit in ${hmm(g
 // 1.40: Auto-SOC schnell auf der Uebersicht eingeben - go-e-Wallbox mit Quelle "Manuell", Auto angesteckt
 let ovSocKey='';
 function ovSocDraw(s){const L=(C?.dev||[]).map((d,i)=>[d,i]).filter(([d,i])=>devUsed(d)&&d.target==4&&!+d.socSrc&&s?.dev?.[i]&&s.dev[i].car!=1);
- $('#ovSocC').classList.toggle('hide',!L.length);const k=L.map(x=>x[1]).join(',');
- if(k!=ovSocKey){ovSocKey=k;$('#ovSoc').innerHTML=L.map(([d,i])=>`<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><label class="f" style="flex:1"><span>${esc(d.name)} – SOC laut Fahrzeug</span><input id="ovSoc${i}" type="text" inputmode="decimal" placeholder="z. B. 35" onkeydown="if(event.key=='Enter'){setSoc(${i},0,'ovSoc');return false}"><i>%</i></label><button type="button" class="sec sm" onclick="setSoc(${i},0,'ovSoc')">Übernehmen</button></div><div class="mut" id="ovSocMsg${i}" style="margin-top:4px"></div>`).join('')}
+ $('#ovSocC').classList.toggle('hide',!L.length);$('#ovSocH').textContent=L.length==1?'Auto-SOC · '+L[0][0].name:'Auto-SOC';const k=L.map(([d,i])=>i+':'+(+d.goalMode||0)+':'+d.readyBy).join(',');
+ if(k!=ovSocKey){ovSocKey=k;$('#ovSoc').innerHTML=L.map(([d,i])=>`<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><label class="f" style="flex:1;min-width:0"><span>${L.length>1?esc(d.name)+' – ':''}SOC jetzt (laut Auto)</span><input id="ovSoc${i}" type="text" inputmode="decimal" placeholder="z. B. 35" onkeydown="if(event.key=='Enter'){setSoc(${i},0,'ovSoc');return false}"><i>%</i></label><button type="button" class="sec sm" onclick="setSoc(${i},0,'ovSoc')">Übernehmen</button></div><div class="mut" id="ovSocMsg${i}" style="margin-top:4px"></div>`+
+  (+d.goalMode?`<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><label class="f" style="flex:1;min-width:0"><span>${L.length>1?esc(d.name)+' – ':''}Fertig bis</span><input id="ovRdy${i}" type="time" value="${String(Math.floor((d.readyBy||0)/60)).padStart(2,'0')+':'+String((d.readyBy||0)%60).padStart(2,'0')}" onkeydown="if(event.key=='Enter'){ovReady(${i});return false}"></label><button type="button" class="sec sm" onclick="ovReady(${i})">Übernehmen</button></div><div class="mut" id="ovRdyMsg${i}" style="margin-top:4px"></div>`:'')).join('')}
  L.forEach(([d,i])=>{const m=$('#ovSocMsg'+i);if(m&&!m.querySelector('b'))m.textContent=s.dev[i].soc!=null?'aktuell (hochgerechnet) '+nf.format(+s.dev[i].soc)+' %':'noch kein SOC – für Ladeziel bitte eingeben'})}
+// "Fertig bis" des Ladeziels direkt speichern (nur dieses Feld), Formular und Aenderungszaehler mitziehen
+async function ovReady(i){const e=$('#ovRdy'+i),m=$('#ovRdyMsg'+i);if(!e||!/^\d\d:\d\d$/.test(e.value)){if(m)m.textContent='Bitte Uhrzeit wählen';return}
+ const v=+e.value.slice(0,2)*60+ +e.value.slice(3);try{const r=await api('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:C.dev.map((_,k)=>k==i?{readyBy:v}:null)})});
+  if(!r.ok)throw new Error(r.error||'nicht gespeichert');for(const o of [C,C0,chgBase])if(o?.dev?.[i])o.dev[i].readyBy=v;const f=$(`[data-k="dev.${i}.readyBy"]`);if(f)f.value=e.value;
+  ovSocKey='';if(m)m.innerHTML=`<b style="color:var(--ok)">✓ Fertig bis ${e.value} gespeichert</b>`;chgUpd()}catch(x){if(m)m.textContent='Fehler: '+x.message}}
 async function setSoc(s,quiet,pre='soc'){const e=$('#'+pre+s),m=$('#'+pre+'Msg'+s);if(!e)return false;const t=e.value.trim().replace(',','.');if(t==='')return false;const v=+t;
  if(!(v>=0&&v<=100)){if(m)m.innerHTML='<b style="color:var(--bad)">SOC muss zwischen 0 und 100 % liegen.</b>';return false}
  try{await api(`/api/set?dev=${s}&soc=${v}`);e.value='';if(m)m.innerHTML=`<b style="color:var(--ok)">✓ Auto-SOC ${nf.format(v)} % übernommen</b>`;if(!quiet)poll();return true}catch(x){if(m)m.textContent='Fehler: '+x.message;return false}}
