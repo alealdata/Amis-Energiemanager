@@ -80,7 +80,7 @@ window.fetch=async(u,o={})=>{u=String(u);window.__calls=(window.__calls||[]);win
  window.fetch=async(u,o={})=>{u=String(u);
   if(u.startsWith('/api/forecast'))return J(fc());
   const r=await f0(u,o);
-  if(u.startsWith('/api/config')&&(!o.method||o.method=='GET')){const j=await r.clone().json();j.fc=j.fc||{src:1,lat:48.2082,lon:16.3738,kwp1:9.9,tilt1:30,az1:0,kwp2:0,tilt2:30,az2:0,eff:85,scKey:'',scSite:'',trust:60,baseLoadW:400,useGoals:true,useBattery:true,batCapKWh:10.2,holdSoc:50};return J(j)}
+  if(u.startsWith('/api/config')&&(!o.method||o.method=='GET')){const j=await r.clone().json();j.fc=j.fc||{src:1,lat:48.2927,lon:14.2909,kwp1:9.9,tilt1:30,az1:0,kwp2:0,tilt2:30,az2:0,eff:85,scKey:'',scSite:'',trust:60,baseLoadW:400,useGoals:true,useBattery:true,batCapKWh:10.2,holdSoc:50};return J(j)}
   if(u.startsWith('/api/status')){const j=await r.clone().json();const f=fc();delete f.slots;j.fc=f;j.sur.batt=4;j.sur.holdSoc=50;j.sur.fcRestWh=12500;j.dev[4].goal.pvWh=8200;j.dev[0].tempNeedWh=3200;j.dev[0].tempPvWh=2100;return J(j)}
   return r}})();
 // ETAPPE10
@@ -97,7 +97,7 @@ window.fetch=async(u,o={})=>{u=String(u);window.__calls=(window.__calls||[]);win
 (function(){const f0=window.fetch;const J=o=>new Response(JSON.stringify(o),{status:200,headers:{'content-type':'application/json'}});
  const learn={on:true,factor:'0.912',days:9,actWh:8240,fcWh:9010};
  window.fetch=async(u,o={})=>{u=String(u);if(u.includes('opmode=')){window.__om=+u.split('opmode=')[1];return J({ok:true})}const r=await f0(u,o);
-  if(u.startsWith('/api/config')&&(!o.method||o.method=='GET')){const j=await r.clone().json();j.fc=j.fc||{src:1,lat:47.07,lon:15.44,eff:85};
+  if(u.startsWith('/api/config')&&(!o.method||o.method=='GET')){const j=await r.clone().json();j.fc=j.fc||{src:1,lat:48.2927,lon:14.2909,eff:85};
    if(!j.fc.planes){j.fc.planes=[...Array(10).keys()].map(i=>({kwp:i==0?6.2:i==1?4:0,tilt:i<2?18:30,azc:i==0?95:i==1?275:180}))}j.fc.learn=j.fc.learn??true;
    j.pv=j.pv||[...Array(4).keys()].map(i=>({type:i==0?1:i==1?3:0,name:i==0?'Garage':i==1?'Balkon':'',host:i==0?'192.168.1.8':i==1?'tele/balkon/SENSOR':'',port:502,unit:1,path:i==1?'ENERGY.Power':'',scale:1}));
    j.eeg=Object.assign({interval:60,mqttEn:false,httpEn:false,inSrc:1,inUrl:'https://eeg.example/api/frei',inPath:'surplus_w',inToken:'',inScale:1,inInterval:60},j.eeg||{},{});j.dev.forEach((d,i)=>d.eegEn=d.eegEn??(i==4));return J(j)}
@@ -236,7 +236,7 @@ document.addEventListener('DOMContentLoaded',()=>{const st=document.createElemen
 (function(){const g0=window.fetch,J=o=>new Response(JSON.stringify(o),{status:200,headers:{'content-type':'application/json'}});
  window.fetch=async(u,o={})=>{u=String(u);
   if(/^https?:\/\//i.test(u)||u.startsWith('//')){
-   if(u.includes('geocoding-api'))return J({results:[{name:'Wien',admin1:'Wien',country:'Österreich',latitude:48.2082,longitude:16.3738},{name:'Graz',admin1:'Steiermark',country:'Österreich',latitude:47.0707,longitude:15.4395},{name:'Salzburg',admin1:'Salzburg',country:'Österreich',latitude:47.8095,longitude:13.055}]});
+   if(u.includes('geocoding-api'))return J({results:[{name:'Linz, Energiestraße 1',admin1:'Oberösterreich',country:'Österreich',latitude:48.2927,longitude:14.2909},{name:'Wien',admin1:'Wien',country:'Österreich',latitude:48.2082,longitude:16.3738},{name:'Graz',admin1:'Steiermark',country:'Österreich',latitude:47.0707,longitude:15.4395},{name:'Salzburg',admin1:'Salzburg',country:'Österreich',latitude:47.8095,longitude:13.055}]});
    return new Response(JSON.stringify({ok:false,error:'Demo: offline, keine Verbindung nach außen'}),{status:503,headers:{'content-type':'application/json'}})}
   return g0(u,o)};
  const XO=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(){throw new Error('Demo: Upload/Netzwerk deaktiviert')};
@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded',()=>{const st=document.createElemen
  dv[1]={name:'Wärmepumpe NIBE',kind:0,target:2,dtype:2,powerW:2400,mode:2,host:'192.168.1.51',channel:0,minRunEn:true,minRunMin:20,maxDayEn:false,targetEn:false};
  dv[4]={name:'Wallbox go-e',kind:1,target:4,dtype:3,powerW:11000,mode:2,host:'192.168.1.60'};
  const ready=g0('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:dv,order:[0,1,4,2,3,5,6,7,8,9],
-  fro:{enabled:true,host:'192.168.1.30',battery:true,minSoc:10},fc:{kwp1:10,kwp2:0,batCapKWh:10}})}).catch(()=>{});
+  fro:{enabled:true,host:'192.168.1.30',battery:true,minSoc:10},fc:{lat:48.2927,lon:14.2909,kwp1:10,kwp2:0,batCapKWh:10}})}).catch(()=>{});
  window.fetch=async(u,o={})=>{await ready;u=mapUrl(String(u));
   if(o.method&&o.method!='GET'&&u.startsWith('/api/config')&&o.body){try{const b=JSON.parse(o.body);if(b.dev)b.dev=swA(b.dev);if(b.order)b.order=b.order.map(sw);o={...o,body:JSON.stringify(b)}}catch(e){}}
   const r=await g0(u,o);if(o.method&&o.method!='GET')return r;
@@ -477,7 +477,7 @@ code{background:var(--line2);padding:0 4px;border-radius:4px;overflow-wrap:anywh
 svg text{font-size:11px;fill:var(--ink2)}svg text.lb{paint-order:stroke;stroke:var(--card);stroke-width:4px;fill:var(--ink)}
 svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
 .ovl{position:fixed;inset:0;background:#0b111799;z-index:20;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
-.dlg{background:var(--card);border-radius:20px;max-width:560px;width:100%;padding:22px;box-shadow:0 20px 60px #0006}.cmD{max-width:680px}.cmH{display:flex;align-items:flex-start;gap:10px}.cmH h2{margin:2px 0 12px}.cmH a{margin-left:auto}.cmF{display:flex;gap:10px;margin-top:20px;align-items:center}.cmF #cmNext{margin-left:auto}.cmL{border:1px solid var(--line);border-radius:12px;overflow:hidden}.cmL label{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line2);cursor:pointer}.cmL label:last-child{border-bottom:0}.cmL label:has(input:checked){background:var(--acc2);font-weight:600}.cmL small{margin-left:auto;color:var(--ink2);font-weight:400}.cmOk{color:var(--ok);font-weight:600}.cmSum td:first-child{color:var(--ink2);width:40%}.grpH{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:26px 4px 10px;scroll-margin-top:150px}.subnav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:104px;z-index:8;background:var(--bg);padding:6px 0 10px;margin-bottom:4px}.subnav a{flex:none;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:13.5px;cursor:pointer;user-select:none}.subnav a:hover{border-color:var(--acc);color:var(--acc)}.froL{border:1px solid var(--line);border-radius:12px;overflow:hidden}.froL>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line2)}.froL>div:last-child{border-bottom:0}.froL span:first-child{color:var(--ink)}body:not(.xpOn) .subnav{display:none}@media(max-width:720px){.subnav{top:52px}.grpH{scroll-margin-top:100px}}
+.dlg{background:var(--card);border-radius:20px;max-width:560px;width:100%;padding:22px;box-shadow:0 20px 60px #0006}.cmD{max-width:680px}.cmH{display:flex;align-items:flex-start;gap:10px}.cmH h2{margin:2px 0 12px}.cmH a{margin-left:auto}.cmF{display:flex;gap:10px;margin-top:20px;align-items:center}.cmF #cmNext{margin-left:auto}.cmL{border:1px solid var(--line);border-radius:12px;overflow:hidden}.cmL label{display:flex;gap:10px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line2);cursor:pointer}.cmL label:last-child{border-bottom:0}.cmL label:has(input:checked){background:var(--acc2);font-weight:600}.cmL small{margin-left:auto;color:var(--ink2);font-weight:400}.cmOk{color:var(--ok);font-weight:600}.cmSum td:first-child{color:var(--ink2);width:40%}.grpH{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:26px 4px 10px;scroll-margin-top:150px}.subnav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:104px;z-index:8;background:var(--bg);padding:6px 0 10px;margin-bottom:4px}.subnav a{flex:none;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:13.5px;cursor:pointer;user-select:none}.subnav a:hover{border-color:var(--acc);color:var(--acc)}.froL{border:1px solid var(--line);border-radius:12px;overflow:hidden}.froL>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line2)}.froL>div:last-child{border-bottom:0}.froL span:first-child{color:var(--ink)}body:not(.xpOn) .subnav a.xp{display:none}@media(max-width:720px){.subnav{top:52px}.grpH{scroll-margin-top:100px}}
 .steps{display:flex;gap:6px;margin-bottom:16px}.steps span{flex:1;font-size:12px;color:var(--muted);border-top:4px solid var(--line);padding-top:4px;border-radius:2px}.steps span.on{color:var(--ink);border-color:var(--acc)}
 .nets{border:1px solid var(--line);border-radius:8px;max-height:240px;overflow:auto;margin:10px 0}
 .nets div{padding:10px 12px;border-bottom:1px solid var(--line2);cursor:pointer;display:flex;gap:8px}.nets div:hover{background:var(--line2)}.nets div.on{background:var(--acc2);font-weight:600}
@@ -508,8 +508,11 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
 .nzHero{display:flex;flex-wrap:wrap;gap:0 18px;align-items:flex-start}.nzHero>.card:first-child{flex:999 1 560px;min-width:0;text-align:center}.nzSide{flex:1 1 340px;min-width:0;display:flex;flex-direction:column}
 .nzBox{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}.nzBox>div{background:var(--line2);border-radius:14px;padding:10px 18px;min-width:110px}.nzBox small{display:block;color:var(--ink2);font-size:13px}.nzBox b{font:700 26px var(--fd)}
 .l4{display:flex;align-items:stretch;gap:3px;height:150px;position:relative}.l4>div{flex:1;display:flex;flex-direction:column}.l4 i{display:block;border-radius:3px}.dvLg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2);margin-top:6px}.dvLg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.shed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.shed li{display:flex;gap:12px;align-items:center;background:var(--line2);border-radius:12px;padding:10px 14px}.shed li b{color:var(--ink2);font-family:var(--fd)}.shed li span:nth-child(2){flex:1}
-@media(min-width:1100px){body.xpOn #t-se:not(.hide){display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 26px}#t-se>*{grid-column:2}#t-se>.subnav{grid-column:1;grid-row:1/span 60;flex-direction:column;position:sticky;top:130px;align-self:start;overflow:visible;padding-top:8px;background:transparent}#t-se>.subnav a{border:0;background:transparent;border-radius:var(--rs);padding:11px 14px;font-size:15px}#t-se>.subnav a.on,#t-se>.subnav a:hover{background:var(--tabBg);color:var(--tabFg)}}
+@media(min-width:1100px){#t-se:not(.hide){display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 26px}#t-se>*{grid-column:2}#t-se>.subnav{grid-column:1;grid-row:1/span 60;flex-direction:column;flex-wrap:nowrap;position:sticky;top:130px;align-self:start;overflow:visible;padding-top:8px;background:transparent}#t-se>.subnav a{border:0;background:transparent;border-radius:var(--rs);padding:11px 14px;font-size:15px}#t-se>.subnav a.on,#t-se>.subnav a:hover{background:var(--tabBg);color:var(--tabFg)}}
 @media(max-width:1000px){#hdOm button{padding:7px 9px;font-size:13px}}
+#gCard .seg,#gTSvg,#gWrap{display:none!important}#gCard .tGrid{display:block}#gTSide{max-width:620px}
+.subnav{flex-wrap:wrap}.subnav .seQ{flex:1 1 100%;width:100%;margin:0 0 6px}.seXp{display:flex;align-items:center;gap:8px;padding:11px 14px;font-size:14.5px;white-space:nowrap}body.sfOn #t-se .grpH{display:none}#t-se .card.sfHide{display:none!important}body.sfOn #t-se .card.xp.sfShow{display:block!important}
+.bar .chgN{font-weight:700;color:var(--acc)}.bar .chgN:empty{display:none}
 /* Handy */
 @media(max-width:720px){
  header{padding:8px 12px;min-height:52px}header .st,#hdOm{display:none!important}h1{font-size:25px;margin-bottom:12px}.plN{flex-basis:104px}.plV{flex-basis:58px;font-size:15px}.plT{margin:0 70px 4px 116px}.qMini>div:first-child{flex-basis:120px}.qBig{font-size:30px}
@@ -579,7 +582,7 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
   <div class="mut" style="margin-bottom:10px">Oben = höchste Priorität: bekommt Überschuss zuerst und wird bei der Bezugsgrenze zuletzt abgeworfen. Reihenfolge per Ziehen (☰) oder ▲▼ ändern – wird sofort gespeichert.</div>
   <div id="prio"></div><div class="mut" id="prioMsg"></div></div>
  <div class="card"><h3 style="margin-top:0">Geräte im Netz suchen</h3>
-  <div class="mut" style="margin-bottom:10px">Sucht im eigenen Netz nach Shelly (Gen1–4) und go-e Chargern (dauert 3–4 Minuten, auch Wechselrichter). Mit „Übernehmen“ werden Adresse und Ziel in das gerade geöffnete Gerät eingetragen.</div>
+  <div class="mut" style="margin-bottom:10px">Sucht im eigenen Netz nach Shelly (Gen1–4) und go-e Chargern (dauert 3–4 Minuten, auch Wechselrichter). Mit „Übernehmen“ kommt ein Fund auf den nächsten freien Geräteplatz (oder in das gerade geöffnete Gerät) – mit Name, Typ und Adresse. Wechselrichter werden in den Einstellungen eingetragen. Danach prüfen und speichern.</div>
   <button class="sec sm" id="scanBtn" onclick="devScan()">Suche starten</button> <input id="scanHost" placeholder="einzelne Adresse, z. B. 192.168.1.50" style="width:200px;display:inline-block"> <button class="sec sm" onclick="devScan($('#scanHost').value.trim())">Adresse prüfen</button> <span id="scanSt" class="mut"></span><div class="prog hide" id="scanProg"><div style="width:0"></div></div><div class="tw"><table id="scanTbl" style="margin-top:8px"></table></div></div>
  <div id="rules"></div>
  <div class="bar"><button onclick="saveCfg()">Speichern</button><span id="ruMsg" class="mut"></span></div>
@@ -592,7 +595,7 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
   <div class="nzBox"><div><small>Restzeit</small><b id="nzR">–</b></div><div><small>Luft bis Grenze</small><b id="nzL">–</b></div><div><small>Status</small><b id="nzS">–</b></div></div></div>
   <div class="nzSide"><div class="card"><h3 style="margin-top:0">Letzte 4 Stunden</h3><div class="l4" id="nzBars"></div><div class="mut" style="display:flex;justify-content:space-between;margin-top:6px" id="nzBarL"></div></div>
    <div class="card"><h3 style="margin:0 0 2px">Wenn es knapp wird</h3><div class="mut" style="margin-bottom:12px">wird in dieser Reihenfolge reduziert bzw. abgeschaltet</div><ol class="shed" id="nzShed"></ol></div></div></div>
- <div class="card" id="gCard"><h3 style="margin-top:0">Netzanschluss: 1/4h-Wert und Überschuss <span class="seg" style="margin-left:8px;vertical-align:middle"><button id="gvT" onclick="gSetMode('t')">Tacho</button><button id="gvB" onclick="gSetMode('b')">Balken</button></span></h3>
+ <div class="card" id="gCard"><h3 style="margin-top:0">Grenzen für den Energiemanager <span class="seg" style="margin-left:8px;vertical-align:middle"><button id="gvT" onclick="gSetMode('t')">Tacho</button><button id="gvB" onclick="gSetMode('b')">Balken</button></span></h3>
   <div id="gTacho" class="tGrid"><div id="gTSvg"></div><div id="gTSide">
    <div class="tRow"><span>max. Bezug (1/4h)</span><b id="gTIv"></b></div><input type="range" id="gTI" min="0" step="100" oninput="gSlide(this,'maxImportW')" onchange="gSave()">
    <div class="tRow" style="margin-top:10px"><span>max. Überschuss</span><b id="gTEv"></b></div><input type="range" id="gTE" min="0" step="100" oninput="gSlide(this,'maxExportW')" onchange="gSave()">
@@ -629,9 +632,9 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
 </section>
 
 <section id="t-se" class="hide">
- <h2>Einstellungen</h2>
- <div class="subnav"><a class="" onclick="goG('g-base')">Grundlagen</a><a class="xp" onclick="goG('g-gen')">Erzeugung &amp; Speicher</a><a class="xp" onclick="goG('g-sens')">Sensoren</a><a class="xp" onclick="goG('g-if')">Schnittstellen</a><a onclick="goG('g-gop')">Netzbetreiber</a></div>
- <div class="card"><label class="tg"><input type="checkbox" data-k="expert" onchange="xpSet(this.checked)"><b>Expertenmodus</b>&nbsp;(alle Einstellungen)</label><div class="mut" style="margin-top:6px" id="xpHint"></div></div>
+ <h1>Einstellungen</h1>
+ <div class="subnav"><input class="seQ" id="seQ" type="search" placeholder="Einstellung suchen …" oninput="seFind(this.value)" aria-label="Einstellung suchen"><a class="" onclick="goG('g-base')">Grundlagen</a><a class="xp" onclick="goG('g-gen')">Erzeugung &amp; Speicher</a><a class="xp" onclick="goG('g-sens')">Sensoren</a><a class="xp" onclick="goG('g-if')">Schnittstellen</a><a onclick="goG('g-gop')">Netzbetreiber</a><label class="seXp" title="Blendet alle Einstellungen ein (Wechselrichter, Speicher, Prognose, Schnittstellen, Geräte ab Nr. 4)"><input type="checkbox" data-k="expert" onchange="xpSet(this.checked)">Alle Einstellungen</label></div>
+  <div class="mut hide" id="seQn" style="margin-bottom:10px"></div><div class="hide" id="xpHint"></div>
  <div class="grpH" id="g-base">Grundlagen</div>
  <div class="card"><h3 style="margin-top:0">Zähler / Netzleistung</h3><div class="grid" id="seMeter"></div></div>
  <div class="card"><h3 style="margin-top:0">WLAN</h3><div class="grid" id="seNet"></div><div style="margin-top:12px"><button class="sec sm" onclick="scan()">WLAN suchen</button> <span id="scanRes" class="mut"></span></div></div>
@@ -656,9 +659,9 @@ svg line[stroke="#e4e7eb"]{stroke:var(--line2)}
   <h3>Daten abfragen (verfügbare Leistung)</h3><div class="grid" id="seEegIn"></div><div class="mut" id="eegInSt" style="margin-top:8px"></div></div>
  <div class="grpH" id="g-gop">Netzbetreiber</div>
  <div class="card"><h3 style="margin-top:0">Netzanschluss und Vertrag</h3><div class="grid stk" id="gCfg"></div><div class="mut" id="gCfgOa" style="margin-top:8px"></div></div>
- <div class="card"><h3 style="margin-top:0">Digitale Schnittstelle (OpenADR 3)</h3><div class="mut" style="margin-bottom:10px">Schnittstelle zum Netzbetreiber nach dem <b>OpenADR 3 Residential Flex Profile</b> (ebUtilities, Profil DSS-1.0.0, OpenADR 3.1.1). Der Energiemanager ist der <b>VEN</b> des Kunden und fragt den <b>VTN</b> (DSS-Portal) des Netzbetreibers ab. VTN-Adresse, Client-ID und Client-Secret sowie den Ressourcennamen des Hauptzählers (z. B. <code>GCP001</code>) erhält man beim Onboarding vom Netzbetreiber.</div>
+ <div class="card xp xpAuto"><h3 style="margin-top:0">Digitale Schnittstelle (OpenADR 3)</h3><div class="mut" style="margin-bottom:10px">Schnittstelle zum Netzbetreiber nach dem <b>OpenADR 3 Residential Flex Profile</b> (ebUtilities, Profil DSS-1.0.0, OpenADR 3.1.1). Der Energiemanager ist der <b>VEN</b> des Kunden und fragt den <b>VTN</b> (DSS-Portal) des Netzbetreibers ab. VTN-Adresse, Client-ID und Client-Secret sowie den Ressourcennamen des Hauptzählers (z. B. <code>GCP001</code>) erhält man beim Onboarding vom Netzbetreiber.</div>
   <div class="grid" id="seOa"></div><div style="margin-top:8px"><button class="sec sm" onclick="oaTest();return false">Speichern und Verbindung testen</button> <span id="oaMsg" class="mut"></span></div><div id="oaOut"></div><div id="oaSt" class="mut" style="margin-top:6px"></div></div>
- <div class="card"><h3 style="margin-top:0">Benachrichtigung bei Vorgabe</h3><div class="grid" id="seGop"></div></div>
+ <div class="card xp xpAuto"><h3 style="margin-top:0">Benachrichtigung bei Vorgabe</h3><div class="grid" id="seGop"></div></div>
  <div class="card"><h3 style="margin-top:0">Fixe Sperrzeiten</h3><div class="mut" style="margin-bottom:10px">Feste Zeitfenster, in denen ein Gerät gesperrt ist – z. B. die Sperrzeiten des Netzbetreibers für Wärmepumpe oder Wallbox (§ 14a, reduziertes Netzentgelt). Im Fenster ist das Gerät aus, eine Wallbox wird gestoppt und ein eingerichteter Sperreingang aktiv; Laufzeit- und Ladeziele holen danach auf. Über Mitternacht möglich (z. B. 22:00–06:00, es zählt der Starttag). Ohne gültige Uhrzeit wird nicht gesperrt.</div>
   <div id="seLw"></div><div style="margin-top:10px"><button class="sec sm" id="lwAdd" onclick="lwMore()">+ Sperrzeit hinzufügen</button></div></div>
  <div class="bar"><button onclick="saveCfg()">Speichern</button><span id="seMsg" class="mut"></span></div>
@@ -1070,7 +1073,7 @@ async function hTest(s,on){const on1=dv(s,'httpOn').value.trim(),off=dv(s,'httpO
 async function devScan(h){try{const r=await api('/api/devscan'+(h?'?host='+encodeURIComponent(h):''),{method:'POST'});if(r.error){$('#scanSt').textContent=r.error;return}}catch(e){$('#scanSt').textContent='Fehler: '+e.message;return}clearInterval(scanT);scanT=setInterval(scanPoll,2000);scanPoll()}
 async function scanPoll(){let r;try{r=await api('/api/devscan')}catch(e){return}$('#scanProg').classList.toggle('hide',!r.running);$('#scanProg>div').style.width=(r.progress/254*100)+'%';
  $('#scanSt').textContent=r.running?`suche … ${r.progress}/254 · ${r.found.length} gefunden`:`${r.found.length} Geräte gefunden`;$('#scanBtn').disabled=r.running;if(!r.running)clearInterval(scanT);
- window.SCAN=r.found;if(openDev>=0)suggest(openDev);sugInv();$('#scanTbl').innerHTML=r.found.length?'<tr><th>Adresse</th><th>Typ</th><th>Name</th><th></th></tr>'+r.found.map((f,i)=>`<tr><td><a href="http://${f.ip}" target="_blank">${f.ip}</a></td><td>${SKIND(f)} · ${esc(f.model)}</td><td>${esc(f.name)}</td><td>${STAKE.includes(f.kind)?`<button class="sec sm" onclick="scanTake(${i})">Übernehmen</button>`:`<span class="mut">${SHINT[f.kind]||'→ Einstellungen'}</span>`}</td></tr>`).join(''):''}
+ window.SCAN=r.found;if(openDev>=0)suggest(openDev);sugInv();$('#scanTbl').innerHTML=r.found.length?'<tr><th>Adresse</th><th>Typ</th><th>Name</th><th></th></tr>'+r.found.map((f,i)=>`<tr><td><a href="http://${f.ip}" target="_blank">${f.ip}</a></td><td>${SKIND(f)} · ${esc(f.model)}</td><td>${esc(f.name)}</td><td>${STAKE.includes(f.kind)?`<button class="sec sm" onclick="scanTake(${i})">${openDev>=0?'In „'+esc(C.dev[openDev].name)+'“':'Als Gerät'} übernehmen</button>`:INVK.includes(f.kind)?`<button class="sec sm" onclick="invTake(${i})">Als Wechselrichter übernehmen</button>`:`<span class="mut">${SHINT[f.kind]||'→ Einstellungen'}</span>`}</td></tr>`).join(''):''}
 // Vorschlaege am Ausgang: passende Funde der Geraetesuche (Shelly / go-e) zum Anklicken
 // Systemcheck: Plausibilitaet der Einrichtung (nur Hinweise, aendert nichts)
 let CHK=[];
@@ -1209,7 +1212,7 @@ function sugInv(){const F=(window.SCAN||[]).filter(f=>f.kind=='fronius'),M=(wind
   const x=H.filter(f=>VK[f.kind]).map(f=>lk({...f,kind:'sunspec',name:VK[f.kind][0],model:f.model},set(`pv.${i}.type`,VK[f.kind][1])+';'+set(`pv.${i}.host`,f.ip)+';'+set(`pv.${i}.port`,f.port||VK[f.kind][3])+';'+set(`pv.${i}.unit`,f.unit||VK[f.kind][4])+';'+nm(f,VK[f.kind][0])+';vis()'));
   const z=H.filter(f=>f.kind=='apsystems').map(f=>lk({...f,kind:'sunspec',name:'APsystems',model:f.model},set(`pv.${i}.type`,9)+';'+set(`pv.${i}.host`,f.ip)+';'+set(`pv.${i}.scale`,1)+';'+nm(f,'APsystems EZ1')+';vis()'));
   const all=a.concat(b,c,d,h,v,x,z);el.innerHTML=all.length?'Gefunden: '+all.join(' · '):''})}
-function scanTake(i){const f=SCAN[i];if(openDev<0){alert('Zuerst unten ein Gerät mit „Bearbeiten“ öffnen.');return}const s=openDev,q=k=>$(`[data-k="dev.${s}.${k}"]`),m=(f.model||'').toUpperCase();
+function scanTake(i){const f=SCAN[i];if(openDev<0){const s0=devFree();if(s0<0){alert('Alle Geräteplätze sind belegt. Ein Gerät mit „Bearbeiten“ öffnen, um es zu ersetzen'+(document.body.classList.contains('xpOn')?'.':' (oder unter Einstellungen „Alle Einstellungen“ einschalten: bis zu 10 Geräte).'));return}devOpen(s0);devPreset(s0,f)}const s=openDev,q=k=>$(`[data-k="dev.${s}.${k}"]`),m=(f.model||'').toUpperCase();
  if(['mypv','heisha','bsblan','daikinac','ohmpilot'].includes(f.kind)){const v=(k,x)=>{const e=q(k);if(e)e.value=x},u='http://'+f.ip;let t;
   if(f.kind=='mypv'){q('kind').value=1;vis();v('target',10);vis();v('httpOn',u+'/control.html?power={w}');v('httpOff','');v('pwrSrc',8);vis();v('pwrHost',u+'/data.jsn');v('pwrPath','power');v('pwrScale',1);v('tempSrc',4);vis();v('tempUrl',u+'/data.jsn');v('tempPath','temp1*0.1');
    t='my-PV als analoges Gerät: Stellwert per HTTP (im my-PV „Ansteuerung: HTTP“ einstellen), Leistung aus /data.jsn. Leistung bei 100 % (z. B. 3000 W) prüfen'}
@@ -1220,10 +1223,10 @@ function scanTake(i){const f=SCAN[i];if(openDev<0){alert('Zuerst unten ein Gerä
   else if(f.kind=='ohmpilot'){const o=u+'/solar_api/v1/GetOhmPilotRealtimeData.cgi?Scope=System';v('pwrSrc',8);vis();v('pwrHost',o);v('pwrPath','Body.Data.0.PowerReal_PAC_Sum');v('pwrScale',1);v('tempSrc',4);vis();v('tempUrl',o);v('tempPath','Body.Data.0.Temperature_Channel_1');
    t='Fronius Ohmpilot: Leistung und Temperatur (Kanal 1) als Messung übernommen. Der Ohmpilot regelt selbst über den Fronius – als Ausgang z. B. einen Sperrkontakt wählen oder das Gerät nur zur Anzeige nutzen'}
   else{v('tempSrc',4);vis();v('tempUrl',u+'/JQ=8830');v('tempPath','8830.value');t='BSB-LAN: Warmwassertemperatur (Parameter 8830) übernommen; Ausgang (Relais/Shelly) selbst wählen'}
-  $('#dc'+s).scrollIntoView({behavior:'smooth'});$('#scanSt').textContent=`${f.ip} in „${C.dev[s].name}“ übernommen – ${t} – Vorlage, bitte prüfen und speichern.`;suggest(s);return}
+  $('#dc'+s).scrollIntoView({behavior:'smooth'});$('#scanSt').textContent=`${f.ip} in „${esc(q('name')?.value||C.dev[s].name)}“ übernommen – ${t} – Vorlage, bitte prüfen und speichern.`;suggest(s);return}
  let kind=+q('kind').value,t;if(f.kind=='goe')(t=4,kind=1);else if(f.gen<2){if(m.startsWith('SHDM'))(t=8,kind=1);else t=m.startsWith('SHUNI')?3:1}else{if(m.includes('10V'))(t=9,kind=1);else if(m.includes('DIMMER'))(t=7,kind=1);else t=2}
  q('kind').value=kind;vis();q('target').value=t;q('host').value=f.ip;vis();$('#dc'+s).scrollIntoView({behavior:'smooth'});
- $('#scanSt').textContent=`${f.ip} in „${C.dev[s].name}“ übernommen – Kanal prüfen und speichern.`;suggest(s)}
+ $('#scanSt').textContent=`${f.ip} in „${esc(q('name')?.value||C.dev[s].name)}“ übernommen – Kanal prüfen und speichern.`;suggest(s)}
 async function mv(from,to){if(from<0||to<0||to>=NDEV||from==to)return;const o=C.order;o.splice(to,0,o.splice(from,1)[0]);prioList();
  $('#prioMsg').textContent='Speichere Priorität …';try{await api('/api/set?order='+o.join(','));$('#prioMsg').textContent='Priorität gespeichert ✓'}catch(e){$('#prioMsg').textContent='Fehler: '+e.message}}
 // Geraetetyp: sinnvolle Standardwerte setzen (nur beim Umschalten in der Oberflaeche, Speichern noetig)
@@ -1278,7 +1281,7 @@ function gScale(){const f=FUSE[+gv('mainFuseA')]||0,pp=S?.peak||{},ps=Math.abs(S
 function gv(k){const e=$(`[data-k="peak.${k}"]`);return e?(e.type=='checkbox'?e.checked:+e.value||0):(+C.peak[k]||0)}
 function gSlide(el,k){const e=$(`[data-k="peak.${k}"]`);if(e)e.value=el.value;if(k=='maxExportW'&&+el.value>0){const t=$('[data-k="peak.lowerEnabled"]');if(t)t.checked=true}gBar(true)}
 // ---------- Tacho (Halbkreis): links Lieferung, oben 0, rechts Bezug ----------
-const gMode=()=>localStorage.getItem('amisGv')||'b';   // 1.40: Tacho steht gross oben im Reiter Netz
+const gMode=()=>'t';   // 1.40: Tacho nur oben im Reiter Netz, hier nur die Regler   // 1.40: Tacho steht gross oben im Reiter Netz
 async function gSave(){const m=$('#gSvMsg');try{await saveCfg();if(m){m.textContent='✓ gespeichert';setTimeout(()=>m.textContent='',2500)}}catch(e){if(m)m.textContent='Fehler: '+e.message}}
 function gSetMode(m){localStorage.setItem('amisGv',m);gBar()}
 function gData(){const pp=S?.peak||{},fr=S?.meter?.fresh;return {S0:gScale(),f:FUSE[+gv('mainFuseA')]||0,gi:+gv('gridImpKW'),ge:+gv('gridExpKW'),mi:gv('maxImportW')/1000,me:gv('maxExportW')/1000,lo:gv('lowerEnabled'),en:gv('enabled'),live:fr?(S.meter.psaldo||0)/1000:null,pp}}
@@ -1310,7 +1313,7 @@ function gaugeSvg(big,px){const d=gData(),W=big?Math.max(280,Math.min(760,Math.r
  if(big){const [nl,nb]=gLocked();let y=16;if(nl){g+=`<text x="6" y="${y}" font-size="12" font-weight="600" fill="var(--bad)">✕ ${nl} Gerät${nl>1?'e':''} gesperrt (1/4h-Bezug)</text>`;y+=16}if(nb)g+=`<text x="6" y="${y}" font-size="12" font-weight="600" fill="var(--warn)">${nb} Gerät${nb>1?'e':''} gedrosselt</text>`}
  return g+'</svg>'}
 function gLocked(){const D=S?.dev||[];return [D.filter(x=>x.locked).length,D.filter(x=>x.limited&&x.on).length]}
-function gTacho(fromSlider){const d=gData(),Wt=v=>nf.format(Math.round(v*1000))+' W';$('#gTSvg').innerHTML=gaugeSvg(true,$('#gTSvg').clientWidth);
+function gTacho(fromSlider){const d=gData(),Wt=v=>nf.format(Math.round(v*1000))+' W';if(tab=='qh'&&S&&fromSlider)nzDraw(S,S.peak||{});
  const sI=$('#gTI'),sE=$('#gTE');sI.max=sE.max=d.S0*1000;if(!fromSlider||document.activeElement!==sI)sI.value=d.mi*1000;if(!fromSlider||document.activeElement!==sE)sE.value=d.me*1000;
  sI.disabled=!d.en;sE.disabled=!d.lo;$('#gTIv').textContent=d.en?Wt(d.mi):'aus';$('#gTEv').textContent=d.lo?Wt(d.me):'aus';
  const pp=d.pp;$('#gTQ').innerHTML=pp.active?`Viertelstunde: Bezug bisher ${nf.format(pp.avgImpW)} W, Prognose <b style="color:${d.en&&pp.predImpW>d.mi*1000?'var(--bad)':'inherit'}">${nf.format(pp.predImpW)} W</b>${pp.predExpW?`, Lieferung ${nf.format(pp.predExpW)} W`:''} · noch ${Math.floor(pp.remain/60)} min`:'';
@@ -1513,6 +1516,34 @@ function vlDraw(s,p,fo,dT){$('#vlDate').textContent=dT;const fc=s.fc;$('#vlH1').
   fo.batValid&&fo.soc>=0?['Speicher',nf.format(Math.round(fo.soc))+' %',!fo.batPower?'':fo.akku<0?'lädt '+W(-fo.akku):fo.akku>0?'entlädt '+W(fo.akku):'Ruhe','var(--bat)']:null,
   ['Monatsspitze',kw1(p.monthMaxImpW),p.monthMaxImpTs?tsq(p.monthMaxImpTs):'','var(--bad)']].filter(Boolean).map(([a,b,c2,col])=>`<div><small>${a}</small><b style="color:${col}">${b}</b><small>${c2}</small></div>`).join('')}
 function ruDraw(s){if(!C)return;const lt=new Date(),hl=24-lt.getHours()-lt.getMinutes()/60,hrs=Math.max(6,Math.min(16,Math.ceil(hl)));planDraw(s,{h:'#rpH',t:'#rpT',b:'#rpPlan',pv:'#rpPv',hrs,max:10,pre:'Plan bis '});$('#rpS').textContent=FC&&FC.valid?'PV-Prognose heute noch '+kwh2(FC.restWh||0):'';const u=(s.dev||[]).filter((d,i)=>devUsed(C.dev[i])),on=u.filter(d=>d.on).length;$('#ruH1').textContent=u.length?`Geräte: ${on} von ${u.length} laufen`:'Geräte'}
+// 1.40: Geraetesuche – Fund auf freien Platz legen, Name/Typ vorbelegen; Wechselrichter in die Einstellungen
+const INVK=['fronius','sunspec','opendtu','ahoy','hoymiles','victron','huawei','e3dc','sungrow','apsystems','solax','goodwe','kostal'];let TAKEN=new Set();
+function devFree(){const lim=document.body.classList.contains('xpOn')?NDEV:3;for(let i=0;i<lim;i++)if(!TAKEN.has(i)&&!devUsed(C.dev[i]))return i;return -1}
+function devPreset(s,f){TAKEN.add(s);const q=k=>$(`[data-k="dev.${s}.${k}"]`),dt=f.kind=='goe'?3:['mypv','heisha','ohmpilot'].includes(f.kind)?1:0;
+ if(q('dtype')){q('dtype').value=dt;applyType(s)}
+ const nm={goe:'Wallbox',mypv:'Warmwasser',ohmpilot:'Warmwasser',heisha:'Wärmepumpe',bsblan:'Heizung',daikinac:'Klima'}[f.kind]||(f.name&&!/^shelly/i.test(f.name)?f.name:'Shelly '+f.ip.split('.').pop());if(q('name'))q('name').value=nm.slice(0,23)}
+function invTake(i){const f=SCAN[i];sv('expert',true);xpSet(true);let t='Vorschläge stehen unter Erzeugung & Speicher – dort anklicken und speichern.';
+ if(f.kind=='fronius'){const h=($('[data-k="fro.host"]')?.value||'').trim();if(!h){froRole(f.ip,1);t='als Master-Wechselrichter eingetragen – prüfen und speichern.'}else if(h!=f.ip){froRole(f.ip,2);t='als weiterer Wechselrichter eingetragen – prüfen und speichern.'}else t='ist bereits als Master eingetragen.'}
+ $('#scanSt').textContent=`${f.ip} (${SKIND(f)}): ${t}`;tabGo('se');setTimeout(()=>{goG('g-gen');chgUpd()},300)}
+// 1.40: Einstellungen durchsuchen (Karten nach Text filtern, auch Experten-Karten)
+function seFind(v){const q=v.trim().toLowerCase();document.body.classList.toggle('sfOn',!!q);let n=0;
+ $$('#t-se>.card').forEach(c=>{const hit=!q||c.textContent.toLowerCase().includes(q)||[...c.querySelectorAll('input,select,textarea')].some(e=>(e.placeholder||'').toLowerCase().includes(q));
+  c.classList.toggle('sfHide',!hit);c.classList.toggle('sfShow',!!q&&hit);if(q&&hit){n++;c.classList.remove('closed')}});
+ const m=$('#seQn');m.classList.toggle('hide',!q);m.textContent=n?`${n} ${n==1?'Bereich':'Bereiche'} gefunden`+(document.body.classList.contains('xpOn')?'':' · einzelne Felder evtl. nur mit „Alle Einstellungen“'):'Nichts gefunden.'}
+// 1.40: ungespeicherte Aenderungen zaehlen (Formular gegen Stand nach dem Laden), Verwerfen
+let chgBase=null;
+function cfgSnap(){const bk=C;let r=null;try{C=JSON.parse(JSON.stringify(bk));collect();r=C}catch(e){}C=bk;return r}
+function nLeaf(o){let n=0;for(const k in o){const v=o[k];if(v===null||v===undefined)continue;if(Array.isArray(v))n+=v.length&&v[0]!==null&&typeof v[0]=='object'||v.some(x=>x===null)?v.reduce((a,e)=>a+(e&&typeof e=='object'?nLeaf(e):0),0):1;else n+=typeof v=='object'?nLeaf(v):1}return n}
+function chgUpd(){if(!C||!chgBase)return;const c=cfgSnap();if(!c)return;const n=nLeaf(cfgDiff(c,chgBase));
+ $$('.chgN').forEach(e=>e.textContent=n?(n==1?'1 ungespeicherte Änderung':n+' ungespeicherte Änderungen'):'');$$('.chgX').forEach(e=>e.classList.toggle('hide',!n))}
+async function cfgUndo(){if(!confirm('Alle ungespeicherten Änderungen verwerfen?'))return;TAKEN=new Set();await loadCfg();$$('#ruMsg,#qhMsg,#seMsg').forEach(e=>e.textContent='Verworfen')}
+$$('.bar').forEach(b=>b.insertAdjacentHTML('beforeend','<span class="chgN"></span><button class="sec sm chgX hide" onclick="cfgUndo()">Verwerfen</button>'));
+{let tt=0;document.addEventListener('input',e=>{if(e.target?.dataset?.k){clearTimeout(tt);tt=setTimeout(chgUpd,300)}});document.addEventListener('change',e=>{if(e.target?.dataset?.k)setTimeout(chgUpd,50)})}
+setInterval(()=>{if(['se','ru','qh'].includes(tab))chgUpd()},3000);
+function xpAuto(){['peak.maxImportW','peak.maxExportW'].forEach(k=>$(`[data-k="${k}"]`)?.closest('label')?.classList.add('hide'));   // stehen als Regler in "Grenzen fuer den Energiemanager"
+$$('.xpAuto').forEach(c=>c.classList.toggle('xp',![...c.querySelectorAll('input')].some(e=>e.type=='checkbox'?e.checked:e.type!='button'&&e.type!='range'&&e.type!='search'&&e.value.trim()!='')))}
+{const iv=setInterval(()=>{if(C&&built&&!chgBase){clearInterval(iv);xpAuto();chgBase=cfgSnap();chgUpd()}},400)}
+{const lc0=loadCfg;loadCfg=async function(){await lc0();TAKEN=new Set();xpAuto();setTimeout(()=>{chgBase=cfgSnap();chgUpd()},60)}}
 // gleicher Schalter an zwei Stellen (z. B. dev.N.tarGoal bei Ladeziel und Zieltemperatur): beide gleich halten, collect() liest alle
 document.addEventListener('change',e=>{const el=e.target,k=el?.dataset?.k;if(k&&el.type=='checkbox')$$('[data-k="'+k+'"]').forEach(x=>{if(x!==el)x.checked=el.checked})});
 // 1.40: Netztarif fuer Ziele einzelner Geraete
